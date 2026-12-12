@@ -1,0 +1,6 @@
+{
+  "name": "ArcaneTable VTT - Collaborative D&D Canvas",
+  "description": "Real-time D&D virtual tabletop powered by Fabric.js and WebRTC. The Dungeon Master orchestrates maps, monster tokens, and fog of war while players interact with laser pointers and tactical pings.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
