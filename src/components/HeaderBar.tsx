@@ -5,7 +5,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { ConnectedPeer, FogMode, UserRole } from '../types/vtt';
-import { Shield, Users, Copy, Check, Eye, EyeOff, Sparkles, Settings } from 'lucide-react';
+import { Users, Copy, Check, Eye, EyeOff, Sparkles, Settings } from 'lucide-react';
 
 interface HeaderBarProps {
   role: UserRole;
@@ -87,8 +87,12 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
     >
       {/* Brand & Role Zone */}
       <div className="flex items-center gap-3 shrink-0">
-        <div className="flex items-center gap-2">
-          <Shield className="w-5 h-5 text-amber-500" />
+        <div className="flex items-center gap-2.5">
+          <img
+            src="/favicon.ico"
+            alt="ArcaneTable VTT"
+            className="w-7 h-7 rounded-md object-cover border border-amber-500/40 shadow-sm shrink-0"
+          />
           <h1 className="font-serif font-bold text-base tracking-wide text-white whitespace-nowrap">
             ArcaneTable <span className="text-amber-400 font-sans text-xs font-semibold">VTT</span>
           </h1>

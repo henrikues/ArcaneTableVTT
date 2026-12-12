@@ -133,6 +133,20 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           <Ruler className="w-5 h-5" />
         </button>
 
+        {/* Dice Roller Tray (Both) */}
+        <button
+          onClick={onOpenDiceRoller}
+          aria-pressed={isDiceRollerOpen}
+          title="Dice Tray (D20, D12, D8...) - Click again to close"
+          className={`p-2.5 rounded-lg transition-colors flex items-center justify-center ${
+            isDiceRollerOpen
+              ? 'bg-amber-500 text-slate-950 font-bold shadow-md'
+              : 'text-slate-300 hover:bg-slate-800 hover:text-amber-400'
+          }`}
+        >
+          <Dice5 className="w-5 h-5" />
+        </button>
+
         {/* Fog of War Reveal (DM Only) */}
         {role === 'dm' && (
           <>
@@ -161,24 +175,10 @@ export const Toolbar: React.FC<ToolbarProps> = ({
             >
               <EyeOff className="w-5 h-5" />
             </button>
+
+            <div className="h-px bg-slate-800 my-1" />
           </>
         )}
-
-        <div className="h-px bg-slate-800 my-1" />
-
-        {/* Dice Roller Tray (Both) */}
-        <button
-          onClick={onOpenDiceRoller}
-          aria-pressed={isDiceRollerOpen}
-          title="Dice Tray (D20, D12, D8...) - Click again to close"
-          className={`p-2.5 rounded-lg transition-colors flex items-center justify-center ${
-            isDiceRollerOpen
-              ? 'bg-amber-500 text-slate-950 font-bold shadow-md'
-              : 'text-slate-300 hover:bg-slate-800 hover:text-amber-400'
-          }`}
-        >
-          <Dice5 className="w-5 h-5" />
-        </button>
 
         {/* DM Management Drawers */}
         {role === 'dm' && (
