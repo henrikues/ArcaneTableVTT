@@ -19,11 +19,11 @@ export interface MonsterCatalogEntry {
   variants: string[];
 }
 
-const TMT_RAW_BASE = 'https://raw.githubusercontent.com/IsThisMyRealName/too-many-tokens-dnd/main/';
+const TOKEN_ASSETS_BASE = '/assets/tokens/';
 
 export function getMonsterTokenUrl(relativePath: string): string {
   return (
-    TMT_RAW_BASE +
+    TOKEN_ASSETS_BASE +
     relativePath
       .split('/')
       .map((seg) => encodeURIComponent(seg))
@@ -32,25 +32,6 @@ export function getMonsterTokenUrl(relativePath: string): string {
 }
 
 export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
-  {
-    "name": "Aarakocra",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Humanoid",
-    "hp": 13,
-    "ac": 12,
-    "cr": "1/4",
-    "color": "#E11D48",
-    "srd": false,
-    "variants": [
-      "Aarakocra/AarakocraArcticTern (1).webp",
-      "Aarakocra/AarakocraBirdOfParadise (7).webp",
-      "Aarakocra/AarakocraHoopoe (1).webp",
-      "Aarakocra/AarakocraPuffin (1).webp",
-      "Aarakocra/AarakocraPuffin (10).webp",
-      "Aarakocra/AarakocraToucan (8).webp"
-    ]
-  },
   {
     "name": "Aboleth",
     "size": 2,
@@ -68,25 +49,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
       "Aboleth/AbolethEel (2).webp",
       "Aboleth/AbolethPike (2).webp",
       "Aboleth/AbolethPike (7).webp"
-    ]
-  },
-  {
-    "name": "Abominable Yeti",
-    "size": 3,
-    "sizeLabel": "Huge",
-    "creatureType": "Monstrosity",
-    "hp": 137,
-    "ac": 15,
-    "cr": "9",
-    "color": "#EC4899",
-    "srd": false,
-    "variants": [
-      "Abominable Yeti/AbominableYeti (1).webp",
-      "Abominable Yeti/AbominableYeti (4).webp",
-      "Abominable Yeti/AbominableYeti (7).webp",
-      "Abominable Yeti/AbominableYeti (10).webp",
-      "Abominable Yeti/AbominableYeti (13).webp",
-      "Abominable Yeti/AbominableYeti (16).webp"
     ]
   },
   {
@@ -128,25 +90,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
     ]
   },
   {
-    "name": "Allosaurus",
-    "size": 2,
-    "sizeLabel": "Large",
-    "creatureType": "Beast",
-    "hp": 51,
-    "ac": 13,
-    "cr": "2",
-    "color": "#10B981",
-    "srd": false,
-    "variants": [
-      "Allosaurus/Allosaurus (1).webp",
-      "Allosaurus/AllosaurusGrassland (1).webp",
-      "Allosaurus/AllosaurusGrassland (3).webp",
-      "Allosaurus/AllosaurusGrassland (5).webp",
-      "Allosaurus/AllosaurusGrassland (7).webp",
-      "Allosaurus/AllosaurusJungle (2).webp"
-    ]
-  },
-  {
     "name": "Animated Armor",
     "size": 1,
     "sizeLabel": "Medium",
@@ -182,25 +125,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
       "Ankheg/Ankheg (7).webp",
       "Ankheg/Ankheg (9).webp",
       "Ankheg/Ankheg (11).webp"
-    ]
-  },
-  {
-    "name": "Ankylosaurus",
-    "size": 3,
-    "sizeLabel": "Huge",
-    "creatureType": "Beast",
-    "hp": 68,
-    "ac": 15,
-    "cr": "3",
-    "color": "#10B981",
-    "srd": false,
-    "variants": [
-      "Ankylosaurus/Ankylosaurus (1).webp",
-      "Ankylosaurus/Ankylosaurus (3).webp",
-      "Ankylosaurus/Ankylosaurus (5).webp",
-      "Ankylosaurus/Ankylosaurus (7).webp",
-      "Ankylosaurus/Ankylosaurus (9).webp",
-      "Ankylosaurus/Ankylosaurus (11).webp"
     ]
   },
   {
@@ -394,25 +318,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
     ]
   },
   {
-    "name": "Banshee",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Undead",
-    "hp": 58,
-    "ac": 12,
-    "cr": "4",
-    "color": "#A855F7",
-    "srd": false,
-    "variants": [
-      "Banshee/BansheeCoast (1).webp",
-      "Banshee/BansheeCoast (4).webp",
-      "Banshee/BansheeForest (3).webp",
-      "Banshee/BansheeForest (6).webp",
-      "Banshee/BansheeForest (9).webp",
-      "Banshee/BansheeForest (12).webp"
-    ]
-  },
-  {
     "name": "Barbed Devil",
     "size": 1,
     "sizeLabel": "Medium",
@@ -429,25 +334,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
       "Barbed Devil/BarbedDevil (16).webp",
       "Barbed Devil/BarbedDevil (21).webp",
       "Barbed Devil/BarbedDevil (26).webp"
-    ]
-  },
-  {
-    "name": "Barlgura",
-    "size": 2,
-    "sizeLabel": "Large",
-    "creatureType": "Fiend",
-    "hp": 68,
-    "ac": 15,
-    "cr": "5",
-    "color": "#F97316",
-    "srd": false,
-    "variants": [
-      "Barlgura/Barlgura (1).webp",
-      "Barlgura/Barlgura (5).webp",
-      "Barlgura/Barlgura (9).webp",
-      "Barlgura/Barlgura (13).webp",
-      "Barlgura/Barlgura (17).webp",
-      "Barlgura/Barlgura (21).webp"
     ]
   },
   {
@@ -505,25 +391,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
       "Bearded Devil/BeardedDevil (10).webp",
       "Bearded Devil/BeardedDevil (13).webp",
       "Bearded Devil/BeardedDevil (16).webp"
-    ]
-  },
-  {
-    "name": "Beholder Zombie",
-    "size": 2,
-    "sizeLabel": "Large",
-    "creatureType": "Undead",
-    "hp": 93,
-    "ac": 15,
-    "cr": "5",
-    "color": "#A855F7",
-    "srd": false,
-    "variants": [
-      "Beholder Zombie/BeholderZombie (1).webp",
-      "Beholder Zombie/BeholderZombie (4).webp",
-      "Beholder Zombie/BeholderZombie (7).webp",
-      "Beholder Zombie/BeholderZombie (10).webp",
-      "Beholder Zombie/BeholderZombie (13).webp",
-      "Beholder Zombie/BeholderZombie (16).webp"
     ]
   },
   {
@@ -660,25 +527,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
     ]
   },
   {
-    "name": "Blue Slaad",
-    "size": 2,
-    "sizeLabel": "Large",
-    "creatureType": "Aberration",
-    "hp": 123,
-    "ac": 15,
-    "cr": "7",
-    "color": "#C084FC",
-    "srd": false,
-    "variants": [
-      "Blue Slaad/BlueSlaad (1).webp",
-      "Blue Slaad/BlueSlaad (4).webp",
-      "Blue Slaad/BlueSlaad (7).webp",
-      "Blue Slaad/BlueSlaad (10).webp",
-      "Blue Slaad/BlueSlaad (13).webp",
-      "Blue Slaad/BlueSlaad (16).webp"
-    ]
-  },
-  {
     "name": "Boar",
     "size": 1,
     "sizeLabel": "Medium",
@@ -714,25 +562,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
       "Bone Devil/BoneDevil (22).webp",
       "Bone Devil/BoneDevil (29).webp",
       "Bone Devil/BoneDevil (36).webp"
-    ]
-  },
-  {
-    "name": "Bone Naga",
-    "size": 2,
-    "sizeLabel": "Large",
-    "creatureType": "Undead",
-    "hp": 58,
-    "ac": 15,
-    "cr": "4",
-    "color": "#A855F7",
-    "srd": false,
-    "variants": [
-      "Bone Naga/BoneNaga (1).webp",
-      "Bone Naga/BoneNaga (5).webp",
-      "Bone Naga/BoneNaga (9).webp",
-      "Bone Naga/BoneNaga (13).webp",
-      "Bone Naga/BoneNaga (17).webp",
-      "Bone Naga/BoneNaga (21).webp"
     ]
   },
   {
@@ -812,25 +641,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
     ]
   },
   {
-    "name": "Bugbear Chief",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Humanoid",
-    "hp": 65,
-    "ac": 17,
-    "cr": "3",
-    "color": "#E11D48",
-    "srd": false,
-    "variants": [
-      "Bugbear Chief/BugbearChief (1).webp",
-      "Bugbear Chief/BugbearChief (3).webp",
-      "Bugbear Chief/BugbearChief (5).webp",
-      "Bugbear Chief/BugbearChief (7).webp",
-      "Bugbear Chief/BugbearChief (9).webp",
-      "Bugbear Chief/BugbearChief (11).webp"
-    ]
-  },
-  {
     "name": "Bulette",
     "size": 2,
     "sizeLabel": "Large",
@@ -847,44 +657,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
       "Bulette/Bulette (7).webp",
       "Bulette/Bulette (9).webp",
       "Bulette/Bulette (11).webp"
-    ]
-  },
-  {
-    "name": "Bullywug",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Humanoid",
-    "hp": 11,
-    "ac": 15,
-    "cr": "1/4",
-    "color": "#E11D48",
-    "srd": false,
-    "variants": [
-      "Bullywug/Bullywug (1).webp",
-      "Bullywug/Bullywug (7).webp",
-      "Bullywug/Bullywug (13).webp",
-      "Bullywug/Bullywug (19).webp",
-      "Bullywug/Bullywug (25).webp",
-      "Bullywug/Bullywug (31).webp"
-    ]
-  },
-  {
-    "name": "Cambion",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Fiend",
-    "hp": 82,
-    "ac": 19,
-    "cr": "5",
-    "color": "#F97316",
-    "srd": false,
-    "variants": [
-      "Cambion/CambionTempleFemaleDevil (1).webp",
-      "Cambion/CambionTempleFemaleGrazzt (2).webp",
-      "Cambion/CambionTempleMaleDevil (4).webp",
-      "Cambion/CambionTempleMaleGrazzt (9).webp",
-      "Cambion/CambionThroneFemaleDevil (7).webp",
-      "Cambion/CambionUrbanFemaleDevil (5).webp"
     ]
   },
   {
@@ -907,25 +679,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
     ]
   },
   {
-    "name": "Carrion Crawler",
-    "size": 2,
-    "sizeLabel": "Large",
-    "creatureType": "Monstrosity",
-    "hp": 51,
-    "ac": 13,
-    "cr": "2",
-    "color": "#EC4899",
-    "srd": false,
-    "variants": [
-      "Carrion Crawler/CarrionCrawler (1).webp",
-      "Carrion Crawler/CarrionCrawler (8).webp",
-      "Carrion Crawler/CarrionCrawler (15).webp",
-      "Carrion Crawler/CarrionCrawler (22).webp",
-      "Carrion Crawler/CarrionCrawler (29).webp",
-      "Carrion Crawler/CarrionCrawler (36).webp"
-    ]
-  },
-  {
     "name": "Cat",
     "size": 1,
     "sizeLabel": "Tiny",
@@ -942,25 +695,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
       "Cat/CatForest (7).webp",
       "Cat/CatUrban (2).webp",
       "Cat/CatUrban (6).webp"
-    ]
-  },
-  {
-    "name": "Cave Bear",
-    "size": 2,
-    "sizeLabel": "Large",
-    "creatureType": "Beast",
-    "hp": 42,
-    "ac": 12,
-    "cr": "2",
-    "color": "#10B981",
-    "srd": false,
-    "variants": [
-      "Cave Bear/CaveBear (1).webp",
-      "Cave Bear/CaveBear (4).webp",
-      "Cave Bear/CaveBear (7).webp",
-      "Cave Bear/CaveBear (10).webp",
-      "Cave Bear/CaveBear (13).webp",
-      "Cave Bear/CaveBear (16).webp"
     ]
   },
   {
@@ -999,25 +733,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
       "Chain Devil/ChainDevil (10).webp",
       "Chain Devil/ChainDevil (13).webp",
       "Chain Devil/ChainDevil (16).webp"
-    ]
-  },
-  {
-    "name": "Chasme",
-    "size": 2,
-    "sizeLabel": "Large",
-    "creatureType": "Fiend",
-    "hp": 84,
-    "ac": 15,
-    "cr": "6",
-    "color": "#F97316",
-    "srd": false,
-    "variants": [
-      "Chasme/Chasme (1).webp",
-      "Chasme/Chasme (6).webp",
-      "Chasme/Chasme (11).webp",
-      "Chasme/Chasme (16).webp",
-      "Chasme/Chasme (21).webp",
-      "Chasme/Chasme (26).webp"
     ]
   },
   {
@@ -1230,25 +945,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
     ]
   },
   {
-    "name": "Crawling Claw",
-    "size": 1,
-    "sizeLabel": "Tiny",
-    "creatureType": "Undead",
-    "hp": 2,
-    "ac": 12,
-    "cr": "0",
-    "color": "#A855F7",
-    "srd": false,
-    "variants": [
-      "Crawling Claw/CrawlingClawRug (1).webp",
-      "Crawling Claw/CrawlingClawRug (4).webp",
-      "Crawling Claw/CrawlingClawRug (7).webp",
-      "Crawling Claw/CrawlingClawStone (2).webp",
-      "Crawling Claw/CrawlingClawStone (5).webp",
-      "Crawling Claw/CrawlingClawStone (8).webp"
-    ]
-  },
-  {
     "name": "Crocodile",
     "size": 2,
     "sizeLabel": "Large",
@@ -1306,25 +1002,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
     ]
   },
   {
-    "name": "Cyclops",
-    "size": 3,
-    "sizeLabel": "Huge",
-    "creatureType": "Giant",
-    "hp": 138,
-    "ac": 14,
-    "cr": "6",
-    "color": "#FB923C",
-    "srd": false,
-    "variants": [
-      "Cyclops/CyclopsFemaleDesert (1).webp",
-      "Cyclops/CyclopsFemaleDesert (7).webp",
-      "Cyclops/CyclopsFemaleMountains (6).webp",
-      "Cyclops/CyclopsFemaleMountains (12).webp",
-      "Cyclops/CyclopsMaleCostal (1).webp",
-      "Cyclops/CyclopsMaleDesert (4).webp"
-    ]
-  },
-  {
     "name": "Darkmantle",
     "size": 1,
     "sizeLabel": "Small",
@@ -1360,25 +1037,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
       "Death Dog/DeathDog (13).webp",
       "Death Dog/DeathDog (17).webp",
       "Death Dog/DeathDog (21).webp"
-    ]
-  },
-  {
-    "name": "Death Slaad",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Aberration",
-    "hp": 170,
-    "ac": 18,
-    "cr": "10",
-    "color": "#C084FC",
-    "srd": false,
-    "variants": [
-      "Death Slaad/DeathSlaad (1).webp",
-      "Death Slaad/DeathSlaad (4).webp",
-      "Death Slaad/DeathSlaad (7).webp",
-      "Death Slaad/DeathSlaad (10).webp",
-      "Death Slaad/DeathSlaad (13).webp",
-      "Death Slaad/DeathSlaad (16).webp"
     ]
   },
   {
@@ -1455,25 +1113,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
       "Dire Wolf/DireWolfSummer (16).webp",
       "Dire Wolf/DireWolfWinter (5).webp",
       "Dire Wolf/DireWolfWinter (10).webp"
-    ]
-  },
-  {
-    "name": "Displacer Beast",
-    "size": 2,
-    "sizeLabel": "Large",
-    "creatureType": "Monstrosity",
-    "hp": 85,
-    "ac": 13,
-    "cr": "3",
-    "color": "#EC4899",
-    "srd": false,
-    "variants": [
-      "Displacer Beast/DisplacerBeast (1).webp",
-      "Displacer Beast/DisplacerBeast (2).webp",
-      "Displacer Beast/DisplacerBeast (3).webp",
-      "Displacer Beast/DisplacerBeast (4).webp",
-      "Displacer Beast/DisplacerBeast (5).webp",
-      "Displacer Beast/DisplacerBeast (6).webp"
     ]
   },
   {
@@ -1572,63 +1211,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
     ]
   },
   {
-    "name": "Drow Elite Warrior",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Humanoid",
-    "hp": 71,
-    "ac": 18,
-    "cr": "5",
-    "color": "#E11D48",
-    "srd": false,
-    "variants": [
-      "Drow Elite Warrior/DrowEliteWarriorFemaleMelee (1).webp",
-      "Drow Elite Warrior/DrowEliteWarriorFemaleMelee (5).webp",
-      "Drow Elite Warrior/DrowEliteWarriorFemaleMelee (9).webp",
-      "Drow Elite Warrior/DrowEliteWarriorFemaleRanged (3).webp",
-      "Drow Elite Warrior/DrowEliteWarriorMaleMelee (4).webp",
-      "Drow Elite Warrior/DrowEliteWarriorMaleMelee (8).webp"
-    ]
-  },
-  {
-    "name": "Drow Mage",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Humanoid",
-    "hp": 45,
-    "ac": 12,
-    "cr": "7",
-    "color": "#E11D48",
-    "srd": false,
-    "variants": [
-      "Drow Mage/DrowMageFemale (1).webp",
-      "Drow Mage/DrowMageFemale (4).webp",
-      "Drow Mage/DrowMageFemale (7).webp",
-      "Drow Mage/DrowMageFemale (10).webp",
-      "Drow Mage/DrowMageFemale (13).webp",
-      "Drow Mage/DrowMageMale (3).webp"
-    ]
-  },
-  {
-    "name": "Drow Priestess of Lolth",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Humanoid",
-    "hp": 71,
-    "ac": 16,
-    "cr": "8",
-    "color": "#E11D48",
-    "srd": false,
-    "variants": [
-      "Drow Priestess of Lolth/DrowPriestessOfLolth (1).webp",
-      "Drow Priestess of Lolth/DrowPriestessOfLolth (5).webp",
-      "Drow Priestess of Lolth/DrowPriestessOfLolth (9).webp",
-      "Drow Priestess of Lolth/DrowPriestessOfLolth (13).webp",
-      "Drow Priestess of Lolth/DrowPriestessOfLolth (17).webp",
-      "Drow Priestess of Lolth/DrowPriestessOfLolth (21).webp"
-    ]
-  },
-  {
     "name": "Druid",
     "size": 1,
     "sizeLabel": "Medium",
@@ -1683,25 +1265,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
       "Duergar/DuergarMale (6).webp",
       "Duergar/DuergarMale (11).webp",
       "Duergar/DuergarMale (16).webp"
-    ]
-  },
-  {
-    "name": "Duodrone",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Construct",
-    "hp": 11,
-    "ac": 15,
-    "cr": "1/4",
-    "color": "#94A3B8",
-    "srd": false,
-    "variants": [
-      "Duodrone/Duodrone (1).webp",
-      "Duodrone/Duodrone (6).webp",
-      "Duodrone/Duodrone (11).webp",
-      "Duodrone/Duodrone (16).webp",
-      "Duodrone/Duodrone (21).webp",
-      "Duodrone/Duodrone (26).webp"
     ]
   },
   {
@@ -1838,25 +1401,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
     ]
   },
   {
-    "name": "Faerie Dragon",
-    "size": 1,
-    "sizeLabel": "Tiny",
-    "creatureType": "Dragon",
-    "hp": 14,
-    "ac": 15,
-    "cr": "1",
-    "color": "#EF4444",
-    "srd": false,
-    "variants": [
-      "Faerie Dragon/FaerieDragonBlue (1).webp",
-      "Faerie Dragon/FaerieDragonGreen (2).webp",
-      "Faerie Dragon/FaerieDragonIndigo (3).webp",
-      "Faerie Dragon/FaerieDragonOrange (4).webp",
-      "Faerie Dragon/FaerieDragonRed (5).webp",
-      "Faerie Dragon/FaerieDragonViolet (6).webp"
-    ]
-  },
-  {
     "name": "Fire Elemental",
     "size": 2,
     "sizeLabel": "Large",
@@ -1895,44 +1439,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
     ]
   },
   {
-    "name": "Fire Snake",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Elemental",
-    "hp": 22,
-    "ac": 14,
-    "cr": "1",
-    "color": "#38BDF8",
-    "srd": false,
-    "variants": [
-      "Fire Snake/FireSnake (1).webp",
-      "Fire Snake/FireSnake (4).webp",
-      "Fire Snake/FireSnake (7).webp",
-      "Fire Snake/FireSnake (10).webp",
-      "Fire Snake/FireSnake (13).webp",
-      "Fire Snake/FireSnake (16).webp"
-    ]
-  },
-  {
-    "name": "Flameskull",
-    "size": 1,
-    "sizeLabel": "Tiny",
-    "creatureType": "Undead",
-    "hp": 40,
-    "ac": 13,
-    "cr": "4",
-    "color": "#A855F7",
-    "srd": false,
-    "variants": [
-      "Flameskull/Flameskull (1).webp",
-      "Flameskull/Flameskull (5).webp",
-      "Flameskull/Flameskull (9).webp",
-      "Flameskull/Flameskull (13).webp",
-      "Flameskull/Flameskull (17).webp",
-      "Flameskull/Flameskull (21).webp"
-    ]
-  },
-  {
     "name": "Flesh Golem",
     "size": 1,
     "sizeLabel": "Medium",
@@ -1949,25 +1455,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
       "Flesh Golem/FleshGolem (16).webp",
       "Flesh Golem/FleshGolem (21).webp",
       "Flesh Golem/FleshGolem (26).webp"
-    ]
-  },
-  {
-    "name": "Flumph",
-    "size": 1,
-    "sizeLabel": "Small",
-    "creatureType": "Aberration",
-    "hp": 7,
-    "ac": 12,
-    "cr": "1/8",
-    "color": "#C084FC",
-    "srd": false,
-    "variants": [
-      "Flumph/Flumph (1).webp",
-      "Flumph/Flumph (3).webp",
-      "Flumph/Flumph (5).webp",
-      "Flumph/Flumph (7).webp",
-      "Flumph/Flumph (9).webp",
-      "Flumph/Flumph (11).webp"
     ]
   },
   {
@@ -2009,25 +1496,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
     ]
   },
   {
-    "name": "Fomorian",
-    "size": 3,
-    "sizeLabel": "Huge",
-    "creatureType": "Giant",
-    "hp": 149,
-    "ac": 14,
-    "cr": "8",
-    "color": "#FB923C",
-    "srd": false,
-    "variants": [
-      "Fomorian/FemorianFemale (1).webp",
-      "Fomorian/FemorianFemaleNSFW (2).webp",
-      "Fomorian/FemorianFemaleNSFW (5).webp",
-      "Fomorian/FemorianMale (1).webp",
-      "Fomorian/FemorianMale (4).webp",
-      "Fomorian/FemorianMale (7).webp"
-    ]
-  },
-  {
     "name": "Frog",
     "size": 1,
     "sizeLabel": "Tiny",
@@ -2066,25 +1534,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
     ]
   },
   {
-    "name": "Galeb Duhr",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Elemental",
-    "hp": 85,
-    "ac": 16,
-    "cr": "6",
-    "color": "#38BDF8",
-    "srd": false,
-    "variants": [
-      "Galeb Duhr/GalebDuhr (1).webp",
-      "Galeb Duhr/GalebDuhr (13).webp",
-      "Galeb Duhr/GalebDuhr (17).webp",
-      "Galeb Duhr/GalebDuhr (21).webp",
-      "Galeb Duhr/GalebDuhr (25).webp",
-      "Galeb Duhr/GalebDuhr (29).webp"
-    ]
-  },
-  {
     "name": "Gargoyle",
     "size": 1,
     "sizeLabel": "Medium",
@@ -2101,25 +1550,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
       "Gargoyle/Gargoyle (13).webp",
       "Gargoyle/Gargoyle (17).webp",
       "Gargoyle/Gargoyle (21).webp"
-    ]
-  },
-  {
-    "name": "Gas Spore",
-    "size": 2,
-    "sizeLabel": "Large",
-    "creatureType": "Plant",
-    "hp": 1,
-    "ac": 5,
-    "cr": "1/2",
-    "color": "#22C55E",
-    "srd": false,
-    "variants": [
-      "Gas Spore/GasSpore (1).webp",
-      "Gas Spore/GasSpore (4).webp",
-      "Gas Spore/GasSpore (7).webp",
-      "Gas Spore/GasSpore (10).webp",
-      "Gas Spore/GasSpore (13).webp",
-      "Gas Spore/GasSpore (16).webp"
     ]
   },
   {
@@ -2750,82 +2180,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
     ]
   },
   {
-    "name": "Githyanki Knight",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Humanoid",
-    "hp": 91,
-    "ac": 18,
-    "cr": "8",
-    "color": "#E11D48",
-    "srd": false,
-    "variants": [
-      "Githyanki Knight/GithyankiKnightFemale (1).webp",
-      "Githyanki Knight/GithyankiKnightFemale (3).webp",
-      "Githyanki Knight/GithyankiKnightFemale (5).webp",
-      "Githyanki Knight/GithyankiKnightFemale (7).webp",
-      "Githyanki Knight/GithyankiKnightFemale (9).webp",
-      "Githyanki Knight/GithyankiKnightMale (2).webp"
-    ]
-  },
-  {
-    "name": "Githyanki Warrior",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Humanoid",
-    "hp": 49,
-    "ac": 17,
-    "cr": "3",
-    "color": "#E11D48",
-    "srd": false,
-    "variants": [
-      "Githyanki Warrior/GithyankiWarriorFemale (1).webp",
-      "Githyanki Warrior/GithyankiWarriorFemale (5).webp",
-      "Githyanki Warrior/GithyankiWarriorFemale (9).webp",
-      "Githyanki Warrior/GithyankiWarriorFemale (13).webp",
-      "Githyanki Warrior/GithyankiWarriorFemale (17).webp",
-      "Githyanki Warrior/GithyankiWarriorMale (1).webp"
-    ]
-  },
-  {
-    "name": "Githzerai Monk",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Humanoid",
-    "hp": 38,
-    "ac": 14,
-    "cr": "2",
-    "color": "#E11D48",
-    "srd": false,
-    "variants": [
-      "Githzerai Monk/GitheraiMonkFemale (1).webp",
-      "Githzerai Monk/GitheraiMonkFemale (3).webp",
-      "Githzerai Monk/GitheraiMonkFemale (5).webp",
-      "Githzerai Monk/GitheraiMonkFemale (7).webp",
-      "Githzerai Monk/GitheraiMonkFemale (9).webp",
-      "Githzerai Monk/GitheraiMonkMale (1).webp"
-    ]
-  },
-  {
-    "name": "Githzerai Zerth",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Humanoid",
-    "hp": 84,
-    "ac": 17,
-    "cr": "6",
-    "color": "#E11D48",
-    "srd": false,
-    "variants": [
-      "Githzerai Zerth/GitheraiZerthFemale (1).webp",
-      "Githzerai Zerth/GitheraiZerthFemale (2).webp",
-      "Githzerai Zerth/GitheraiZerthFemale (3).webp",
-      "Githzerai Zerth/GitheraiZerthFemale (4).webp",
-      "Githzerai Zerth/GitheraiZerthFemale (5).webp",
-      "Githzerai Zerth/GitheraiZerthMale (1).webp"
-    ]
-  },
-  {
     "name": "Glabrezu",
     "size": 2,
     "sizeLabel": "Large",
@@ -2883,44 +2237,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
     ]
   },
   {
-    "name": "Gnoll Fang of Yeenoghu",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Fiend",
-    "hp": 65,
-    "ac": 14,
-    "cr": "4",
-    "color": "#F97316",
-    "srd": false,
-    "variants": [
-      "Gnoll Fang of Yeenoghu/GnollFangOfYeenoghu (1).webp",
-      "Gnoll Fang of Yeenoghu/GnollFangOfYeenoghu (5).webp",
-      "Gnoll Fang of Yeenoghu/GnollFangOfYeenoghu (9).webp",
-      "Gnoll Fang of Yeenoghu/GnollFangOfYeenoghu (13).webp",
-      "Gnoll Fang of Yeenoghu/GnollFangOfYeenoghu (17).webp",
-      "Gnoll Fang of Yeenoghu/GnollFangOfYeenoghu (21).webp"
-    ]
-  },
-  {
-    "name": "Gnoll Pack Lord",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Humanoid",
-    "hp": 49,
-    "ac": 15,
-    "cr": "2",
-    "color": "#E11D48",
-    "srd": false,
-    "variants": [
-      "Gnoll Pack Lord/GnollPackLord (1).webp",
-      "Gnoll Pack Lord/GnollPackLord (5).webp",
-      "Gnoll Pack Lord/GnollPackLord (9).webp",
-      "Gnoll Pack Lord/GnollPackLord (13).webp",
-      "Gnoll Pack Lord/GnollPackLord (17).webp",
-      "Gnoll Pack Lord/GnollPackLordDemonic (3).webp"
-    ]
-  },
-  {
     "name": "Goat",
     "size": 1,
     "sizeLabel": "Medium",
@@ -2956,25 +2272,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
       "Goblin/GoblinGrasslandMaleRedMelee (3).webp",
       "Goblin/GoblinHillMaleRedMelee (2).webp",
       "Goblin/GoblinUnderdarkMaleGraygreenRanged (7).webp"
-    ]
-  },
-  {
-    "name": "Goblin Boss",
-    "size": 1,
-    "sizeLabel": "Small",
-    "creatureType": "Humanoid",
-    "hp": 21,
-    "ac": 17,
-    "cr": "1",
-    "color": "#E11D48",
-    "srd": false,
-    "variants": [
-      "Goblin Boss/GoblinBossMaleGraygreenForest (1).webp",
-      "Goblin Boss/GoblinBossMaleGraygreenUnderdark (2).webp",
-      "Goblin Boss/GoblinBossMaleGreenHills (3).webp",
-      "Goblin Boss/GoblinBossMaleOrangeHills (3).webp",
-      "Goblin Boss/GoblinBossMaleRedForest (2).webp",
-      "Goblin Boss/GoblinBossMaleRedUnderdark (2).webp"
     ]
   },
   {
@@ -3035,25 +2332,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
     ]
   },
   {
-    "name": "Gray Slaad",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Aberration",
-    "hp": 127,
-    "ac": 18,
-    "cr": "9",
-    "color": "#C084FC",
-    "srd": false,
-    "variants": [
-      "Gray Slaad/GraySlaad (1).webp",
-      "Gray Slaad/GraySlaad (3).webp",
-      "Gray Slaad/GraySlaad (5).webp",
-      "Gray Slaad/GraySlaad (7).webp",
-      "Gray Slaad/GraySlaad (9).webp",
-      "Gray Slaad/GraySlaad (11).webp"
-    ]
-  },
-  {
     "name": "Green Dragon Wyrmling",
     "size": 1,
     "sizeLabel": "Medium",
@@ -3089,44 +2367,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
       "Green Hag/GreenHag (13).webp",
       "Green Hag/GreenHag (17).webp",
       "Green Hag/GreenHag (21).webp"
-    ]
-  },
-  {
-    "name": "Green Slaad",
-    "size": 2,
-    "sizeLabel": "Large",
-    "creatureType": "Aberration",
-    "hp": 127,
-    "ac": 16,
-    "cr": "8",
-    "color": "#C084FC",
-    "srd": false,
-    "variants": [
-      "Green Slaad/GreenSlaad (1).webp",
-      "Green Slaad/GreenSlaad (5).webp",
-      "Green Slaad/GreenSlaad (9).webp",
-      "Green Slaad/GreenSlaad (13).webp",
-      "Green Slaad/GreenSlaad (17).webp",
-      "Green Slaad/GreenSlaad (21).webp"
-    ]
-  },
-  {
-    "name": "Grell",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Aberration",
-    "hp": 55,
-    "ac": 12,
-    "cr": "3",
-    "color": "#C084FC",
-    "srd": false,
-    "variants": [
-      "Grell/Grell (1).webp",
-      "Grell/Grell (4).webp",
-      "Grell/Grell (7).webp",
-      "Grell/Grell (10).webp",
-      "Grell/Grell (13).webp",
-      "Grell/Grell (16).webp"
     ]
   },
   {
@@ -3206,25 +2446,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
     ]
   },
   {
-    "name": "Half-Ogre",
-    "size": 2,
-    "sizeLabel": "Large",
-    "creatureType": "Giant",
-    "hp": 30,
-    "ac": 12,
-    "cr": "1",
-    "color": "#FB923C",
-    "srd": false,
-    "variants": [
-      "Half-Ogre/HalfOgreFemale (1).webp",
-      "Half-Ogre/HalfOgreMale (3).webp",
-      "Half-Ogre/HalfOgreMale (8).webp",
-      "Half-Ogre/HalfOgreMale (13).webp",
-      "Half-Ogre/HalfOgreMale (18).webp",
-      "Half-Ogre/HalfOgreMale (23).webp"
-    ]
-  },
-  {
     "name": "Harpy",
     "size": 1,
     "sizeLabel": "Medium",
@@ -3279,25 +2500,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
       "Hellhound/Hellhound (10).webp",
       "Hellhound/Hellhound (13).webp",
       "Hellhound/Hellhound (16).webp"
-    ]
-  },
-  {
-    "name": "Helmed Horror",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Construct",
-    "hp": 60,
-    "ac": 20,
-    "cr": "4",
-    "color": "#94A3B8",
-    "srd": false,
-    "variants": [
-      "Helmed Horror/HelmedHorror (1).webp",
-      "Helmed Horror/HelmedHorror (7).webp",
-      "Helmed Horror/HelmedHorror (13).webp",
-      "Helmed Horror/HelmedHorror (19).webp",
-      "Helmed Horror/HelmedHorror (25).webp",
-      "Helmed Horror/HelmedHorrorSamurai (6).webp"
     ]
   },
   {
@@ -3377,44 +2579,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
     ]
   },
   {
-    "name": "Hobgoblin Captain",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Humanoid",
-    "hp": 39,
-    "ac": 17,
-    "cr": "3",
-    "color": "#E11D48",
-    "srd": false,
-    "variants": [
-      "Hobgoblin Captain/HobgoblinCaptainArmy (1).webp",
-      "Hobgoblin Captain/HobgoblinCaptainDesert (6).webp",
-      "Hobgoblin Captain/HobgoblinCaptainForest (3).webp",
-      "Hobgoblin Captain/HobgoblinCaptainHills (2).webp",
-      "Hobgoblin Captain/HobgoblinCaptainUnderdark (5).webp",
-      "Hobgoblin Captain/HobgoblinCaptainUnderdark (19).webp"
-    ]
-  },
-  {
-    "name": "Hobgoblin Warlord",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Humanoid",
-    "hp": 97,
-    "ac": 20,
-    "cr": "6",
-    "color": "#E11D48",
-    "srd": false,
-    "variants": [
-      "Hobgoblin Warlord/HobgoblinWarlordDesert (1).webp",
-      "Hobgoblin Warlord/HobgoblinWarlordDesert (8).webp",
-      "Hobgoblin Warlord/HobgoblinWarlordForest (2).webp",
-      "Hobgoblin Warlord/HobgoblinWarlordHills (1).webp",
-      "Hobgoblin Warlord/HobgoblinWarlordHills (8).webp",
-      "Hobgoblin Warlord/HobgoblinWarlordUnderdark (1).webp"
-    ]
-  },
-  {
     "name": "Homunculus",
     "size": 1,
     "sizeLabel": "Tiny",
@@ -3431,25 +2595,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
       "Homunculus/Homunculus (10).webp",
       "Homunculus/Homunculus (13).webp",
       "Homunculus/Homunculus (16).webp"
-    ]
-  },
-  {
-    "name": "Hook Horror",
-    "size": 2,
-    "sizeLabel": "Large",
-    "creatureType": "Monstrosity",
-    "hp": 75,
-    "ac": 15,
-    "cr": "3",
-    "color": "#EC4899",
-    "srd": false,
-    "variants": [
-      "Hook Horror/HookHorror (1).webp",
-      "Hook Horror/HookHorror (3).webp",
-      "Hook Horror/HookHorror (5).webp",
-      "Hook Horror/HookHorror (7).webp",
-      "Hook Horror/HookHorror (9).webp",
-      "Hook Horror/HookHorror (11).webp"
     ]
   },
   {
@@ -3567,25 +2712,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
     ]
   },
   {
-    "name": "Intellect Devourer",
-    "size": 1,
-    "sizeLabel": "Tiny",
-    "creatureType": "Aberration",
-    "hp": 21,
-    "ac": 12,
-    "cr": "2",
-    "color": "#C084FC",
-    "srd": false,
-    "variants": [
-      "Intellect Devourer/IntellectDevourer (1).webp",
-      "Intellect Devourer/IntellectDevourer (4).webp",
-      "Intellect Devourer/IntellectDevourer (7).webp",
-      "Intellect Devourer/IntellectDevourer (10).webp",
-      "Intellect Devourer/IntellectDevourer (13).webp",
-      "Intellect Devourer/IntellectDevourer (16).webp"
-    ]
-  },
-  {
     "name": "Invisible Stalker",
     "size": 1,
     "sizeLabel": "Medium",
@@ -3621,44 +2747,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
       "Jackal/JackalDesert (16).webp",
       "Jackal/JackalSteppe (5).webp",
       "Jackal/JackalSteppe (10).webp"
-    ]
-  },
-  {
-    "name": "Jackalwere",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Humanoid",
-    "hp": 18,
-    "ac": 12,
-    "cr": "1/2",
-    "color": "#E11D48",
-    "srd": false,
-    "variants": [
-      "Jackalwere/Jackalwere (1).webp",
-      "Jackalwere/Jackalwere (2).webp",
-      "Jackalwere/Jackalwere (3).webp",
-      "Jackalwere/Jackalwere (4).webp",
-      "Jackalwere/Jackalwere (5).webp",
-      "Jackalwere/Jackalwere (6).webp"
-    ]
-  },
-  {
-    "name": "Kenku",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Humanoid",
-    "hp": 13,
-    "ac": 13,
-    "cr": "1/4",
-    "color": "#E11D48",
-    "srd": false,
-    "variants": [
-      "Kenku/Kenku (1).webp",
-      "Kenku/Kenku (4).webp",
-      "Kenku/Kenku (7).webp",
-      "Kenku/Kenku (10).webp",
-      "Kenku/Kenku (13).webp",
-      "Kenku/Kenku (16).webp"
     ]
   },
   {
@@ -3716,82 +2804,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
       "Kobold/KoboldUnderdark (31).webp",
       "Kobold/KoboldUrban (14).webp",
       "Kobold/KoboldUrban (30).webp"
-    ]
-  },
-  {
-    "name": "Kuo-toa",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Humanoid",
-    "hp": 18,
-    "ac": 13,
-    "cr": "1/4",
-    "color": "#E11D48",
-    "srd": false,
-    "variants": [
-      "Kuo-toa/KuoToa (1).webp",
-      "Kuo-toa/KuoToa (5).webp",
-      "Kuo-toa/KuoToa (9).webp",
-      "Kuo-toa/KuoToa (13).webp",
-      "Kuo-toa/KuoToa (17).webp",
-      "Kuo-toa/KuoToa (21).webp"
-    ]
-  },
-  {
-    "name": "Kuo-toa Archpriest",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Humanoid",
-    "hp": 97,
-    "ac": 13,
-    "cr": "6",
-    "color": "#E11D48",
-    "srd": false,
-    "variants": [
-      "Kuo-toa Archpriest/KuoToaArchpriest (1).webp",
-      "Kuo-toa Archpriest/KuoToaArchpriest (4).webp",
-      "Kuo-toa Archpriest/KuoToaArchpriest (7).webp",
-      "Kuo-toa Archpriest/KuoToaArchpriest (10).webp",
-      "Kuo-toa Archpriest/KuoToaArchpriest (13).webp",
-      "Kuo-toa Archpriest/KuoToaArchpriest (16).webp"
-    ]
-  },
-  {
-    "name": "Kuo-toa Monitor",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Humanoid",
-    "hp": 65,
-    "ac": 13,
-    "cr": "3",
-    "color": "#E11D48",
-    "srd": false,
-    "variants": [
-      "Kuo-toa Monitor/KuoToaMonitor (1).webp",
-      "Kuo-toa Monitor/KuoToaMonitor (4).webp",
-      "Kuo-toa Monitor/KuoToaMonitor (7).webp",
-      "Kuo-toa Monitor/KuoToaMonitor (10).webp",
-      "Kuo-toa Monitor/KuoToaMonitor (13).webp",
-      "Kuo-toa Monitor/KuoToaMonitor (16).webp"
-    ]
-  },
-  {
-    "name": "Kuo-toa Whip",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Humanoid",
-    "hp": 65,
-    "ac": 11,
-    "cr": "1",
-    "color": "#E11D48",
-    "srd": false,
-    "variants": [
-      "Kuo-toa Whip/KuoToaWhip (1).webp",
-      "Kuo-toa Whip/KuoToaWhip (3).webp",
-      "Kuo-toa Whip/KuoToaWhip (5).webp",
-      "Kuo-toa Whip/KuoToaWhip (7).webp",
-      "Kuo-toa Whip/KuoToaWhip (9).webp",
-      "Kuo-toa Whip/KuoToaWhip (11).webp"
     ]
   },
   {
@@ -3871,44 +2883,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
     ]
   },
   {
-    "name": "Lizard King",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Humanoid",
-    "hp": 78,
-    "ac": 15,
-    "cr": "4",
-    "color": "#E11D48",
-    "srd": false,
-    "variants": [
-      "Lizard King/LizardKing (1).webp",
-      "Lizard King/LizardKing (5).webp",
-      "Lizard King/LizardKing (9).webp",
-      "Lizard King/LizardKing (13).webp",
-      "Lizard King/LizardKing (17).webp",
-      "Lizard King/LizardKing (21).webp"
-    ]
-  },
-  {
-    "name": "Lizard Queen",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Humanoid",
-    "hp": 78,
-    "ac": 15,
-    "cr": "4",
-    "color": "#E11D48",
-    "srd": false,
-    "variants": [
-      "Lizard Queen/LizardQueen (1).webp",
-      "Lizard Queen/LizardQueen (2).webp",
-      "Lizard Queen/LizardQueen (3).webp",
-      "Lizard Queen/LizardQueen (4).webp",
-      "Lizard Queen/LizardQueen (5).webp",
-      "Lizard Queen/LizardQueen (6).webp"
-    ]
-  },
-  {
     "name": "Lizardfolk",
     "size": 1,
     "sizeLabel": "Medium",
@@ -3925,25 +2899,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
       "Lizardfolk/Lizardfolk (19).webp",
       "Lizardfolk/Lizardfolk (25).webp",
       "Lizardfolk/Lizardfolk (31).webp"
-    ]
-  },
-  {
-    "name": "Lizardfolk Shaman",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Humanoid",
-    "hp": 27,
-    "ac": 13,
-    "cr": "2",
-    "color": "#E11D48",
-    "srd": false,
-    "variants": [
-      "Lizardfolk Shaman/LizardfolkShaman (1).webp",
-      "Lizardfolk Shaman/LizardfolkShaman (5).webp",
-      "Lizardfolk Shaman/LizardfolkShaman (9).webp",
-      "Lizardfolk Shaman/LizardfolkShaman (13).webp",
-      "Lizardfolk Shaman/LizardfolkShaman (17).webp",
-      "Lizardfolk Shaman/LizardfolkShaman (21).webp"
     ]
   },
   {
@@ -4020,25 +2975,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
       "Mammoth/Mammoth (10).webp",
       "Mammoth/Mammoth (13).webp",
       "Mammoth/Mammoth (16).webp"
-    ]
-  },
-  {
-    "name": "Manes",
-    "size": 1,
-    "sizeLabel": "Small",
-    "creatureType": "Fiend",
-    "hp": 9,
-    "ac": 9,
-    "cr": "1/8",
-    "color": "#F97316",
-    "srd": false,
-    "variants": [
-      "Manes/Manes (1).webp",
-      "Manes/Manes (5).webp",
-      "Manes/Manes (9).webp",
-      "Manes/Manes (13).webp",
-      "Manes/Manes (17).webp",
-      "Manes/Manes (21).webp"
     ]
   },
   {
@@ -4137,25 +3073,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
     ]
   },
   {
-    "name": "Mezzoloth",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Fiend",
-    "hp": 75,
-    "ac": 18,
-    "cr": "5",
-    "color": "#F97316",
-    "srd": false,
-    "variants": [
-      "Mezzoloth/Mezzoloth (1).webp",
-      "Mezzoloth/Mezzoloth (6).webp",
-      "Mezzoloth/Mezzoloth (11).webp",
-      "Mezzoloth/Mezzoloth (16).webp",
-      "Mezzoloth/Mezzoloth (21).webp",
-      "Mezzoloth/Mezzoloth (26).webp"
-    ]
-  },
-  {
     "name": "Mimic",
     "size": 1,
     "sizeLabel": "Medium",
@@ -4172,44 +3089,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
       "Mimic/MimicChair (1).webp",
       "Mimic/MimicChest (5).webp",
       "Mimic/MimicShelf (1).webp"
-    ]
-  },
-  {
-    "name": "Mindflayer",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Aberration",
-    "hp": 71,
-    "ac": 15,
-    "cr": "7",
-    "color": "#C084FC",
-    "srd": false,
-    "variants": [
-      "Mindflayer/Mindflayer (1).webp",
-      "Mindflayer/Mindflayer (4).webp",
-      "Mindflayer/Mindflayer (7).webp",
-      "Mindflayer/Mindflayer (10).webp",
-      "Mindflayer/Mindflayer (13).webp",
-      "Mindflayer/Mindflayer (16).webp"
-    ]
-  },
-  {
-    "name": "Mindflayer Arcanist",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Aberration",
-    "hp": 71,
-    "ac": 15,
-    "cr": "8",
-    "color": "#C084FC",
-    "srd": false,
-    "variants": [
-      "Mindflayer Arcanist/MindflayerArcanist (1).webp",
-      "Mindflayer Arcanist/MindflayerArcanist (4).webp",
-      "Mindflayer Arcanist/MindflayerArcanist (7).webp",
-      "Mindflayer Arcanist/MindflayerArcanist (10).webp",
-      "Mindflayer Arcanist/MindflayerArcanist (13).webp",
-      "Mindflayer Arcanist/MindflayerArcanist (16).webp"
     ]
   },
   {
@@ -4251,44 +3130,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
     ]
   },
   {
-    "name": "Monodrone",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Construct",
-    "hp": 5,
-    "ac": 15,
-    "cr": "1/8",
-    "color": "#94A3B8",
-    "srd": false,
-    "variants": [
-      "Monodrone/Monodrone (1).webp",
-      "Monodrone/Monodrone (4).webp",
-      "Monodrone/Monodrone (7).webp",
-      "Monodrone/Monodrone (10).webp",
-      "Monodrone/Monodrone (13).webp",
-      "Monodrone/Monodrone (16).webp"
-    ]
-  },
-  {
-    "name": "Mud Mephit",
-    "size": 1,
-    "sizeLabel": "Small",
-    "creatureType": "Elemental",
-    "hp": 27,
-    "ac": 11,
-    "cr": "1/4",
-    "color": "#38BDF8",
-    "srd": false,
-    "variants": [
-      "Mud Mephit/MudMephit (1).webp",
-      "Mud Mephit/MudMephit (4).webp",
-      "Mud Mephit/MudMephit (7).webp",
-      "Mud Mephit/MudMephit (10).webp",
-      "Mud Mephit/MudMephit (13).webp",
-      "Mud Mephit/MudMephit (16).webp"
-    ]
-  },
-  {
     "name": "Mule",
     "size": 1,
     "sizeLabel": "Medium",
@@ -4324,82 +3165,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
       "Mummy/Mummy (13).webp",
       "Mummy/Mummy (17).webp",
       "Mummy/Mummy (21).webp"
-    ]
-  },
-  {
-    "name": "Myconid Adult",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Plant",
-    "hp": 22,
-    "ac": 12,
-    "cr": "1/2",
-    "color": "#22C55E",
-    "srd": false,
-    "variants": [
-      "Myconid Adult/MyconidAdult (1).webp",
-      "Myconid Adult/MyconidAdult (5).webp",
-      "Myconid Adult/MyconidAdult (9).webp",
-      "Myconid Adult/MyconidAdult (13).webp",
-      "Myconid Adult/MyconidAdult (17).webp",
-      "Myconid Adult/MyconidAdult (21).webp"
-    ]
-  },
-  {
-    "name": "Myconid Sovereign",
-    "size": 2,
-    "sizeLabel": "Large",
-    "creatureType": "Plant",
-    "hp": 60,
-    "ac": 13,
-    "cr": "2",
-    "color": "#22C55E",
-    "srd": false,
-    "variants": [
-      "Myconid Sovereign/MyconidSovereign (1).webp",
-      "Myconid Sovereign/MyconidSovereign (4).webp",
-      "Myconid Sovereign/MyconidSovereign (7).webp",
-      "Myconid Sovereign/MyconidSovereign (10).webp",
-      "Myconid Sovereign/MyconidSovereign (13).webp",
-      "Myconid Sovereign/MyconidSovereign (16).webp"
-    ]
-  },
-  {
-    "name": "Myconid Sprout",
-    "size": 1,
-    "sizeLabel": "Small",
-    "creatureType": "Plant",
-    "hp": 7,
-    "ac": 10,
-    "cr": "0",
-    "color": "#22C55E",
-    "srd": false,
-    "variants": [
-      "Myconid Sprout/MyconidSprout (1).webp",
-      "Myconid Sprout/MyconidSprout (5).webp",
-      "Myconid Sprout/MyconidSprout (9).webp",
-      "Myconid Sprout/MyconidSprout (13).webp",
-      "Myconid Sprout/MyconidSprout (17).webp",
-      "Myconid Sprout/MyconidSprout (21).webp"
-    ]
-  },
-  {
-    "name": "Needle Blight",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Plant",
-    "hp": 11,
-    "ac": 12,
-    "cr": "1/4",
-    "color": "#22C55E",
-    "srd": false,
-    "variants": [
-      "Needle Blight/Needle Blight (1).webp",
-      "Needle Blight/Needle Blight (11).webp",
-      "Needle Blight/Needle Blight (21).webp",
-      "Needle Blight/Needle Blight (31).webp",
-      "Needle Blight/Needle Blight (41).webp",
-      "Needle Blight/Needle Blight (51).webp"
     ]
   },
   {
@@ -4457,44 +3222,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
       "Noble/NobleHalflingFemale (10).webp",
       "Noble/NobleHalfOrcMale (5).webp",
       "Noble/NobleHumanMale (7).webp"
-    ]
-  },
-  {
-    "name": "Nothic",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Aberration",
-    "hp": 45,
-    "ac": 15,
-    "cr": "2",
-    "color": "#C084FC",
-    "srd": false,
-    "variants": [
-      "Nothic/Nothic (1).webp",
-      "Nothic/Nothic (4).webp",
-      "Nothic/Nothic (7).webp",
-      "Nothic/Nothic (10).webp",
-      "Nothic/Nothic (13).webp",
-      "Nothic/Nothic (16).webp"
-    ]
-  },
-  {
-    "name": "Nycaloth",
-    "size": 2,
-    "sizeLabel": "Large",
-    "creatureType": "Fiend",
-    "hp": 123,
-    "ac": 18,
-    "cr": "9",
-    "color": "#F97316",
-    "srd": false,
-    "variants": [
-      "Nycaloth/Nycaloth (1).webp",
-      "Nycaloth/Nycaloth (4).webp",
-      "Nycaloth/Nycaloth (7).webp",
-      "Nycaloth/Nycaloth (10).webp",
-      "Nycaloth/Nycaloth (13).webp",
-      "Nycaloth/Nycaloth (16).webp"
     ]
   },
   {
@@ -4612,63 +3339,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
     ]
   },
   {
-    "name": "Orc Eye of Gruumsh",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Humanoid",
-    "hp": 45,
-    "ac": 16,
-    "cr": "2",
-    "color": "#E11D48",
-    "srd": false,
-    "variants": [
-      "Orc Eye of Gruumsh/OrcEyeOfGruumsh (1).webp",
-      "Orc Eye of Gruumsh/OrcEyeOfGruumsh (7).webp",
-      "Orc Eye of Gruumsh/OrcEyeOfGruumsh (13).webp",
-      "Orc Eye of Gruumsh/OrcEyeOfGruumsh (19).webp",
-      "Orc Eye of Gruumsh/OrcEyeOfGruumsh (25).webp",
-      "Orc Eye of Gruumsh/OrcEyeOfGruumsh (31).webp"
-    ]
-  },
-  {
-    "name": "Orc War Chief",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Humanoid",
-    "hp": 93,
-    "ac": 16,
-    "cr": "4",
-    "color": "#E11D48",
-    "srd": false,
-    "variants": [
-      "Orc War Chief/OrcWarchief (1).webp",
-      "Orc War Chief/OrcWarchief (5).webp",
-      "Orc War Chief/OrcWarchief (9).webp",
-      "Orc War Chief/OrcWarchief (13).webp",
-      "Orc War Chief/OrcWarchief (17).webp",
-      "Orc War Chief/OrcWarchief (21).webp"
-    ]
-  },
-  {
-    "name": "Orog",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Humanoid",
-    "hp": 42,
-    "ac": 18,
-    "cr": "2",
-    "color": "#E11D48",
-    "srd": false,
-    "variants": [
-      "Orog/Orog (1).webp",
-      "Orog/Orog (5).webp",
-      "Orog/Orog (9).webp",
-      "Orog/Orog (13).webp",
-      "Orog/Orog (17).webp",
-      "Orog/Orog (21).webp"
-    ]
-  },
-  {
     "name": "Owl",
     "size": 1,
     "sizeLabel": "Tiny",
@@ -4745,44 +3415,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
     ]
   },
   {
-    "name": "Pentadrone",
-    "size": 2,
-    "sizeLabel": "Large",
-    "creatureType": "Construct",
-    "hp": 32,
-    "ac": 16,
-    "cr": "2",
-    "color": "#94A3B8",
-    "srd": false,
-    "variants": [
-      "Pentadrone/Pentadrone (1).webp",
-      "Pentadrone/Pentadrone (4).webp",
-      "Pentadrone/Pentadrone (7).webp",
-      "Pentadrone/Pentadrone (10).webp",
-      "Pentadrone/Pentadrone (13).webp",
-      "Pentadrone/Pentadrone (16).webp"
-    ]
-  },
-  {
-    "name": "Peryton",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Monstrosity",
-    "hp": 33,
-    "ac": 13,
-    "cr": "2",
-    "color": "#EC4899",
-    "srd": false,
-    "variants": [
-      "Peryton/PerytonCoastal (1).webp",
-      "Peryton/PerytonCoastal (5).webp",
-      "Peryton/PerytonCoastal (9).webp",
-      "Peryton/PerytonMountains (3).webp",
-      "Peryton/PerytonMountains (7).webp",
-      "Peryton/PerytonMountains (11).webp"
-    ]
-  },
-  {
     "name": "Phase Spider",
     "size": 2,
     "sizeLabel": "Large",
@@ -4799,44 +3431,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
       "Phase Spider/PhaseSpiderUrban (3).webp",
       "Phase Spider/PhaseSpiderUrban (6).webp",
       "Phase Spider/PhaseSpiderUrban (9).webp"
-    ]
-  },
-  {
-    "name": "Piercer",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Monstrosity",
-    "hp": 22,
-    "ac": 15,
-    "cr": "1/2",
-    "color": "#EC4899",
-    "srd": false,
-    "variants": [
-      "Piercer/Piercer (1).webp",
-      "Piercer/Piercer (2).webp",
-      "Piercer/Piercer (3).webp",
-      "Piercer/Piercer (4).webp",
-      "Piercer/Piercer (5).webp",
-      "Piercer/Piercer (6).webp"
-    ]
-  },
-  {
-    "name": "Pixie",
-    "size": 1,
-    "sizeLabel": "Tiny",
-    "creatureType": "Fey",
-    "hp": 1,
-    "ac": 15,
-    "cr": "1/4",
-    "color": "#22C55E",
-    "srd": false,
-    "variants": [
-      "Pixie/PixieFemale (1).webp",
-      "Pixie/PixieFemale (4).webp",
-      "Pixie/PixieFemale (7).webp",
-      "Pixie/PixieFemale (10).webp",
-      "Pixie/PixieFemale (13).webp",
-      "Pixie/PixieMale (1).webp"
     ]
   },
   {
@@ -4897,25 +3491,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
     ]
   },
   {
-    "name": "Poltergeist",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Undead",
-    "hp": 22,
-    "ac": 12,
-    "cr": "2",
-    "color": "#A855F7",
-    "srd": false,
-    "variants": [
-      "Poltergeist/Poltergeist (1).webp",
-      "Poltergeist/Poltergeist (5).webp",
-      "Poltergeist/Poltergeist (9).webp",
-      "Poltergeist/Poltergeist (13).webp",
-      "Poltergeist/Poltergeist (17).webp",
-      "Poltergeist/Poltergeist (21).webp"
-    ]
-  },
-  {
     "name": "Pony",
     "size": 1,
     "sizeLabel": "Medium",
@@ -4970,82 +3545,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
       "Pseudodragon/PseudodragonFamiliar (2).webp",
       "Pseudodragon/PseudodragonFamiliar (5).webp",
       "Pseudodragon/PseudodragonForest (2).webp"
-    ]
-  },
-  {
-    "name": "Pteranodon",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Beast",
-    "hp": 13,
-    "ac": 13,
-    "cr": "1/4",
-    "color": "#10B981",
-    "srd": false,
-    "variants": [
-      "Pteranodon/Pteranodon (1).webp",
-      "Pteranodon/Pteranodon (4).webp",
-      "Pteranodon/Pteranodon (7).webp",
-      "Pteranodon/Pteranodon (10).webp",
-      "Pteranodon/Pteranodon (13).webp",
-      "Pteranodon/Pteranodon (16).webp"
-    ]
-  },
-  {
-    "name": "Quadrone",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Construct",
-    "hp": 22,
-    "ac": 16,
-    "cr": "1",
-    "color": "#94A3B8",
-    "srd": false,
-    "variants": [
-      "Quadrone/Quadrone (1).webp",
-      "Quadrone/Quadrone (4).webp",
-      "Quadrone/Quadrone (7).webp",
-      "Quadrone/Quadrone (10).webp",
-      "Quadrone/Quadrone (13).webp",
-      "Quadrone/Quadrone (16).webp"
-    ]
-  },
-  {
-    "name": "Quaggoth",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Humanoid",
-    "hp": 45,
-    "ac": 13,
-    "cr": "2",
-    "color": "#E11D48",
-    "srd": false,
-    "variants": [
-      "Quaggoth/Quaggoth (1).webp",
-      "Quaggoth/Quaggoth (4).webp",
-      "Quaggoth/Quaggoth (7).webp",
-      "Quaggoth/Quaggoth (10).webp",
-      "Quaggoth/Quaggoth (13).webp",
-      "Quaggoth/Quaggoth (16).webp"
-    ]
-  },
-  {
-    "name": "Quaggoth Thonot",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Humanoid",
-    "hp": 45,
-    "ac": 13,
-    "cr": "3",
-    "color": "#E11D48",
-    "srd": false,
-    "variants": [
-      "Quaggoth Thonot/QuaggothThonot (1).webp",
-      "Quaggoth Thonot/QuaggothThonot (3).webp",
-      "Quaggoth Thonot/QuaggothThonot (5).webp",
-      "Quaggoth Thonot/QuaggothThonot (7).webp",
-      "Quaggoth Thonot/QuaggothThonot (9).webp",
-      "Quaggoth Thonot/QuaggothThonot (11).webp"
     ]
   },
   {
@@ -5144,25 +3643,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
     ]
   },
   {
-    "name": "Red Slaad",
-    "size": 2,
-    "sizeLabel": "Large",
-    "creatureType": "Aberration",
-    "hp": 93,
-    "ac": 14,
-    "cr": "5",
-    "color": "#C084FC",
-    "srd": false,
-    "variants": [
-      "Red Slaad/RedSlaad (1).webp",
-      "Red Slaad/RedSlaad (4).webp",
-      "Red Slaad/RedSlaad (7).webp",
-      "Red Slaad/RedSlaad (10).webp",
-      "Red Slaad/RedSlaad (13).webp",
-      "Red Slaad/RedSlaad (16).webp"
-    ]
-  },
-  {
     "name": "Reef Shark",
     "size": 1,
     "sizeLabel": "Medium",
@@ -5179,25 +3659,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
       "Reef Shark/ReefShark (13).webp",
       "Reef Shark/ReefShark (17).webp",
       "Reef Shark/ReefShark (21).webp"
-    ]
-  },
-  {
-    "name": "Revenant",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Undead",
-    "hp": 136,
-    "ac": 13,
-    "cr": "5",
-    "color": "#A855F7",
-    "srd": false,
-    "variants": [
-      "Revenant/RevenantDragonborn (1).webp",
-      "Revenant/RevenantDwarfMale (1).webp",
-      "Revenant/RevenantHalfingMale (2).webp",
-      "Revenant/RevenantHumanFemale (3).webp",
-      "Revenant/RevenantHumanMale (5).webp",
-      "Revenant/RevenantHumanMale (11).webp"
     ]
   },
   {
@@ -5334,44 +3795,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
     ]
   },
   {
-    "name": "Sahuagin Baron",
-    "size": 2,
-    "sizeLabel": "Large",
-    "creatureType": "Humanoid",
-    "hp": 76,
-    "ac": 16,
-    "cr": "5",
-    "color": "#E11D48",
-    "srd": false,
-    "variants": [
-      "Sahuagin Baron/SahuaginBaron (1).webp",
-      "Sahuagin Baron/SahuaginBaron (4).webp",
-      "Sahuagin Baron/SahuaginBaron (7).webp",
-      "Sahuagin Baron/SahuaginBaron (10).webp",
-      "Sahuagin Baron/SahuaginBaron (13).webp",
-      "Sahuagin Baron/SahuaginBaron (16).webp"
-    ]
-  },
-  {
-    "name": "Sahuagin Priestess",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Humanoid",
-    "hp": 33,
-    "ac": 12,
-    "cr": "2",
-    "color": "#E11D48",
-    "srd": false,
-    "variants": [
-      "Sahuagin Priestess/SahuaginPriestess (1).webp",
-      "Sahuagin Priestess/SahuaginPriestess (4).webp",
-      "Sahuagin Priestess/SahuaginPriestess (7).webp",
-      "Sahuagin Priestess/SahuaginPriestess (10).webp",
-      "Sahuagin Priestess/SahuaginPriestess (13).webp",
-      "Sahuagin Priestess/SahuaginPriestess (16).webp"
-    ]
-  },
-  {
     "name": "Salamander",
     "size": 2,
     "sizeLabel": "Large",
@@ -5407,25 +3830,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
       "Satyr/Satyr (13).webp",
       "Satyr/Satyr (17).webp",
       "Satyr/Satyr (21).webp"
-    ]
-  },
-  {
-    "name": "Scarecrow",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Construct",
-    "hp": 36,
-    "ac": 11,
-    "cr": "1",
-    "color": "#94A3B8",
-    "srd": false,
-    "variants": [
-      "Scarecrow/Scarecrow (1).webp",
-      "Scarecrow/Scarecrow (6).webp",
-      "Scarecrow/Scarecrow (11).webp",
-      "Scarecrow/Scarecrow (16).webp",
-      "Scarecrow/Scarecrow (21).webp",
-      "Scarecrow/Scarecrow (26).webp"
     ]
   },
   {
@@ -5524,25 +3928,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
     ]
   },
   {
-    "name": "Shadow Demon",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Fiend",
-    "hp": 66,
-    "ac": 13,
-    "cr": "4",
-    "color": "#F97316",
-    "srd": false,
-    "variants": [
-      "Shadow Demon/ShadowDemon (1).webp",
-      "Shadow Demon/ShadowDemon (4).webp",
-      "Shadow Demon/ShadowDemon (7).webp",
-      "Shadow Demon/ShadowDemon (10).webp",
-      "Shadow Demon/ShadowDemon (13).webp",
-      "Shadow Demon/ShadowDemon (16).webp"
-    ]
-  },
-  {
     "name": "Shambling Mound",
     "size": 2,
     "sizeLabel": "Large",
@@ -5638,63 +4023,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
     ]
   },
   {
-    "name": "Slaad Tadpole",
-    "size": 1,
-    "sizeLabel": "Tiny",
-    "creatureType": "Aberration",
-    "hp": 10,
-    "ac": 12,
-    "cr": "1/8",
-    "color": "#C084FC",
-    "srd": false,
-    "variants": [
-      "Slaad Tadpole/SlaadTadpole (1).webp",
-      "Slaad Tadpole/SlaadTadpole (4).webp",
-      "Slaad Tadpole/SlaadTadpole (7).webp",
-      "Slaad Tadpole/SlaadTadpole (10).webp",
-      "Slaad Tadpole/SlaadTadpole (13).webp",
-      "Slaad Tadpole/SlaadTadpole (16).webp"
-    ]
-  },
-  {
-    "name": "Smoke Mephit",
-    "size": 1,
-    "sizeLabel": "Small",
-    "creatureType": "Elemental",
-    "hp": 22,
-    "ac": 12,
-    "cr": "1/4",
-    "color": "#38BDF8",
-    "srd": false,
-    "variants": [
-      "Smoke Mephit/SmokeMephit (1).webp",
-      "Smoke Mephit/SmokeMephit (4).webp",
-      "Smoke Mephit/SmokeMephit (7).webp",
-      "Smoke Mephit/SmokeMephit (10).webp",
-      "Smoke Mephit/SmokeMephit (13).webp",
-      "Smoke Mephit/SmokeMephit (16).webp"
-    ]
-  },
-  {
-    "name": "Spectator",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Aberration",
-    "hp": 39,
-    "ac": 14,
-    "cr": "3",
-    "color": "#C084FC",
-    "srd": false,
-    "variants": [
-      "Spectator/Spectator (1).webp",
-      "Spectator/Spectator (4).webp",
-      "Spectator/Spectator (7).webp",
-      "Spectator/Spectator (10).webp",
-      "Spectator/Spectator (13).webp",
-      "Spectator/Spectator (16).webp"
-    ]
-  },
-  {
     "name": "Specter",
     "size": 1,
     "sizeLabel": "Medium",
@@ -5730,25 +4058,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
       "Spider/SpiderForest (5).webp",
       "Spider/SpiderSwamp (2).webp",
       "Spider/SpiderUrban (3).webp"
-    ]
-  },
-  {
-    "name": "Spined Devil",
-    "size": 1,
-    "sizeLabel": "Small",
-    "creatureType": "Fiend",
-    "hp": 22,
-    "ac": 13,
-    "cr": "2",
-    "color": "#F97316",
-    "srd": false,
-    "variants": [
-      "Spined Devil/SpinedDevil (1).webp",
-      "Spined Devil/SpinedDevil (5).webp",
-      "Spined Devil/SpinedDevil (9).webp",
-      "Spined Devil/SpinedDevil (13).webp",
-      "Spined Devil/SpinedDevil (17).webp",
-      "Spined Devil/SpinedDevil (21).webp"
     ]
   },
   {
@@ -6075,25 +4384,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
     ]
   },
   {
-    "name": "Thri-kreen",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Humanoid",
-    "hp": 33,
-    "ac": 15,
-    "cr": "1",
-    "color": "#E11D48",
-    "srd": false,
-    "variants": [
-      "Thri-kreen/ThriKreen (1).webp",
-      "Thri-kreen/ThriKreen (5).webp",
-      "Thri-kreen/ThriKreen (9).webp",
-      "Thri-kreen/ThriKreen (13).webp",
-      "Thri-kreen/ThriKreen (17).webp",
-      "Thri-kreen/ThriKreen (21).webp"
-    ]
-  },
-  {
     "name": "Thug",
     "size": 1,
     "sizeLabel": "Medium",
@@ -6189,44 +4479,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
     ]
   },
   {
-    "name": "Tridrone",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Construct",
-    "hp": 16,
-    "ac": 15,
-    "cr": "1/2",
-    "color": "#94A3B8",
-    "srd": false,
-    "variants": [
-      "Tridrone/Tridrone (1).webp",
-      "Tridrone/Tridrone (4).webp",
-      "Tridrone/Tridrone (7).webp",
-      "Tridrone/Tridrone (10).webp",
-      "Tridrone/Tridrone (13).webp",
-      "Tridrone/Tridrone (16).webp"
-    ]
-  },
-  {
-    "name": "Troglodyte",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Humanoid",
-    "hp": 13,
-    "ac": 11,
-    "cr": "1/4",
-    "color": "#E11D48",
-    "srd": false,
-    "variants": [
-      "Troglodyte/Troglodyte (1).webp",
-      "Troglodyte/Troglodyte (5).webp",
-      "Troglodyte/Troglodyte (9).webp",
-      "Troglodyte/Troglodyte (13).webp",
-      "Troglodyte/Troglodyte (17).webp",
-      "Troglodyte/Troglodyte (21).webp"
-    ]
-  },
-  {
     "name": "Troll",
     "size": 2,
     "sizeLabel": "Large",
@@ -6246,25 +4498,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
     ]
   },
   {
-    "name": "Twig Blight",
-    "size": 1,
-    "sizeLabel": "Small",
-    "creatureType": "Plant",
-    "hp": 4,
-    "ac": 13,
-    "cr": "1/8",
-    "color": "#22C55E",
-    "srd": false,
-    "variants": [
-      "Twig Blight/Twig Blight (1).webp",
-      "Twig Blight/Twig Blight (4).webp",
-      "Twig Blight/Twig Blight (7).webp",
-      "Twig Blight/Twig Blight (10).webp",
-      "Twig Blight/Twig Blight (13).webp",
-      "Twig Blight/Twig Blight (16).webp"
-    ]
-  },
-  {
     "name": "Tyrannosaurus Rex",
     "size": 3,
     "sizeLabel": "Huge",
@@ -6281,25 +4514,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
       "Tyrannosaurus Rex/TyrannosaurusRex (10).webp",
       "Tyrannosaurus Rex/TyrannosaurusRex (13).webp",
       "Tyrannosaurus Rex/TyrannosaurusRex (16).webp"
-    ]
-  },
-  {
-    "name": "Umber Hulk",
-    "size": 2,
-    "sizeLabel": "Large",
-    "creatureType": "Monstrosity",
-    "hp": 93,
-    "ac": 18,
-    "cr": "5",
-    "color": "#EC4899",
-    "srd": false,
-    "variants": [
-      "Umber Hulk/UmberHulk (1).webp",
-      "Umber Hulk/UmberHulk (5).webp",
-      "Umber Hulk/UmberHulk (9).webp",
-      "Umber Hulk/UmberHulk (13).webp",
-      "Umber Hulk/UmberHulk (17).webp",
-      "Umber Hulk/UmberHulk (21).webp"
     ]
   },
   {
@@ -6357,25 +4571,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
       "Veteran/VeteranHalflingMaleMelee (13).webp",
       "Veteran/VeteranHalfOrcMaleRanged (1).webp",
       "Veteran/VeteranHumanMaleMelee (16).webp"
-    ]
-  },
-  {
-    "name": "Vine Blight",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Plant",
-    "hp": 26,
-    "ac": 12,
-    "cr": "1/2",
-    "color": "#22C55E",
-    "srd": false,
-    "variants": [
-      "Vine Blight/VineBlight (1).webp",
-      "Vine Blight/VineBlight (4).webp",
-      "Vine Blight/VineBlight (7).webp",
-      "Vine Blight/VineBlight (10).webp",
-      "Vine Blight/VineBlight (13).webp",
-      "Vine Blight/VineBlight (16).webp"
     ]
   },
   {
@@ -6490,25 +4685,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
       "Water Elemental/WaterElementalSwamp (2).webp",
       "Water Elemental/WaterElementalSwamp (5).webp",
       "Water Elemental/WaterElementalSwamp (8).webp"
-    ]
-  },
-  {
-    "name": "Water Weird",
-    "size": 2,
-    "sizeLabel": "Large",
-    "creatureType": "Elemental",
-    "hp": 58,
-    "ac": 13,
-    "cr": "3",
-    "color": "#38BDF8",
-    "srd": false,
-    "variants": [
-      "Water Weird/WaterWeird (1).webp",
-      "Water Weird/WaterWeird (4).webp",
-      "Water Weird/WaterWeird (7).webp",
-      "Water Weird/WaterWeird (10).webp",
-      "Water Weird/WaterWeird (13).webp",
-      "Water Weird/WaterWeird (16).webp"
     ]
   },
   {
@@ -6683,25 +4859,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
     ]
   },
   {
-    "name": "Winged Kobold",
-    "size": 1,
-    "sizeLabel": "Small",
-    "creatureType": "Humanoid",
-    "hp": 7,
-    "ac": 13,
-    "cr": "1/4",
-    "color": "#E11D48",
-    "srd": false,
-    "variants": [
-      "Winged Kobold/WingedKobold (1).webp",
-      "Winged Kobold/WingedKobold (5).webp",
-      "Winged Kobold/WingedKobold (9).webp",
-      "Winged Kobold/WingedKobold (13).webp",
-      "Winged Kobold/WingedKobold (17).webp",
-      "Winged Kobold/WingedKobold (21).webp"
-    ]
-  },
-  {
     "name": "Winter Wolf",
     "size": 2,
     "sizeLabel": "Large",
@@ -6794,44 +4951,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
       "Wyvern/Wyvern (7).webp",
       "Wyvern/Wyvern (9).webp",
       "Wyvern/Wyvern (11).webp"
-    ]
-  },
-  {
-    "name": "Yeti",
-    "size": 2,
-    "sizeLabel": "Large",
-    "creatureType": "Monstrosity",
-    "hp": 51,
-    "ac": 12,
-    "cr": "3",
-    "color": "#EC4899",
-    "srd": false,
-    "variants": [
-      "Yeti/Yeti (1).webp",
-      "Yeti/Yeti (4).webp",
-      "Yeti/Yeti (7).webp",
-      "Yeti/Yeti (10).webp",
-      "Yeti/Yeti (13).webp",
-      "Yeti/Yeti (16).webp"
-    ]
-  },
-  {
-    "name": "Yochol",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Fiend",
-    "hp": 136,
-    "ac": 15,
-    "cr": "10",
-    "color": "#F97316",
-    "srd": false,
-    "variants": [
-      "Yochol/Yochol (1).webp",
-      "Yochol/Yochol (5).webp",
-      "Yochol/Yochol (9).webp",
-      "Yochol/Yochol (13).webp",
-      "Yochol/Yochol (17).webp",
-      "Yochol/Yochol (21).webp"
     ]
   },
   {
@@ -6987,25 +5106,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
     ]
   },
   {
-    "name": "Young Remorhaz",
-    "size": 2,
-    "sizeLabel": "Large",
-    "creatureType": "Monstrosity",
-    "hp": 93,
-    "ac": 14,
-    "cr": "5",
-    "color": "#EC4899",
-    "srd": false,
-    "variants": [
-      "Young Remorhaz/YoungRemorhaz (1).webp",
-      "Young Remorhaz/YoungRemorhaz (2).webp",
-      "Young Remorhaz/YoungRemorhaz (3).webp",
-      "Young Remorhaz/YoungRemorhaz (4).webp",
-      "Young Remorhaz/YoungRemorhaz (5).webp",
-      "Young Remorhaz/YoungRemorhaz (6).webp"
-    ]
-  },
-  {
     "name": "Young Silver Dragon",
     "size": 2,
     "sizeLabel": "Large",
@@ -7041,82 +5141,6 @@ export const MONSTER_CATALOG: MonsterCatalogEntry[] = [
       "Young White Dragon/YoungWhiteDragon (13).webp",
       "Young White Dragon/YoungWhiteDragon (17).webp",
       "Young White Dragon/YoungWhiteDragon (21).webp"
-    ]
-  },
-  {
-    "name": "Yuan-ti Abomination",
-    "size": 2,
-    "sizeLabel": "Large",
-    "creatureType": "Monstrosity",
-    "hp": 127,
-    "ac": 15,
-    "cr": "7",
-    "color": "#EC4899",
-    "srd": false,
-    "variants": [
-      "Yuan-ti Abomination/YuanTiAbominationMelee (1).webp",
-      "Yuan-ti Abomination/YuanTiAbominationMelee (7).webp",
-      "Yuan-ti Abomination/YuanTiAbominationMelee (13).webp",
-      "Yuan-ti Abomination/YuanTiAbominationMelee (19).webp",
-      "Yuan-ti Abomination/YuanTiAbominationMelee (25).webp",
-      "Yuan-ti Abomination/YuanTiAbominationRanged (1).webp"
-    ]
-  },
-  {
-    "name": "Yuan-ti Malison (Type 1)",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Monstrosity",
-    "hp": 66,
-    "ac": 12,
-    "cr": "3",
-    "color": "#EC4899",
-    "srd": false,
-    "variants": [
-      "Yuan-ti Malison (Type 1)/YuanTiMalisonType1Melee (1).webp",
-      "Yuan-ti Malison (Type 1)/YuanTiMalisonType1Melee (5).webp",
-      "Yuan-ti Malison (Type 1)/YuanTiMalisonType1Melee (9).webp",
-      "Yuan-ti Malison (Type 1)/YuanTiMalisonType1Melee (13).webp",
-      "Yuan-ti Malison (Type 1)/YuanTiMalisonType1Melee (17).webp",
-      "Yuan-ti Malison (Type 1)/YuanTiMalisonType1Ranged (4).webp"
-    ]
-  },
-  {
-    "name": "Yuan-ti Malison (Type 3)",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Monstrosity",
-    "hp": 66,
-    "ac": 12,
-    "cr": "3",
-    "color": "#EC4899",
-    "srd": false,
-    "variants": [
-      "Yuan-ti Malison (Type 3)/YuanTiMalisonType2FemaleMelee (1).webp",
-      "Yuan-ti Malison (Type 3)/YuanTiMalisonType2FemaleMelee (4).webp",
-      "Yuan-ti Malison (Type 3)/YuanTiMalisonType2FemaleMeleeNSFW (1).webp",
-      "Yuan-ti Malison (Type 3)/YuanTiMalisonType2FemaleRanged (3).webp",
-      "Yuan-ti Malison (Type 3)/YuanTiMalisonType2FemaleRanged (6).webp",
-      "Yuan-ti Malison (Type 3)/YuanTiMalisonType2MaleMelee (2).webp"
-    ]
-  },
-  {
-    "name": "Yuan-ti Pureblood",
-    "size": 1,
-    "sizeLabel": "Medium",
-    "creatureType": "Humanoid",
-    "hp": 40,
-    "ac": 11,
-    "cr": "1",
-    "color": "#E11D48",
-    "srd": false,
-    "variants": [
-      "Yuan-ti Pureblood/YuanTiPurebloodFemale (1).webp",
-      "Yuan-ti Pureblood/YuanTiPurebloodFemale (4).webp",
-      "Yuan-ti Pureblood/YuanTiPurebloodMale (1).webp",
-      "Yuan-ti Pureblood/YuanTiPurebloodMale (4).webp",
-      "Yuan-ti Pureblood/YuanTiPurebloodMale (7).webp",
-      "Yuan-ti Pureblood/YuanTiPurebloodMale (10).webp"
     ]
   },
   {

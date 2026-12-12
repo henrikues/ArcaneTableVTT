@@ -5,12 +5,13 @@
 
 import React, { useEffect, useRef } from 'react';
 import * as fabric from 'fabric';
-import { FogRevealShape, UserRole, VttToken } from '../types/vtt';
+import { FogMode, FogRevealShape, UserRole, VttToken } from '../types/vtt';
 
 interface FogOfWarLayerProps {
   canvas: fabric.Canvas | null;
   fogShapes: FogRevealShape[];
   enabled: boolean;
+  fogMode?: FogMode;
   role: UserRole;
   myPeerId?: string;
   dmFogOpacity: number; // 0.1 to 0.8
@@ -31,6 +32,7 @@ export const FogOfWarLayer: React.FC<FogOfWarLayerProps> = ({
   canvas,
   fogShapes,
   enabled,
+  fogMode = 'individual',
   role,
   myPeerId,
   dmFogOpacity,
@@ -54,6 +56,7 @@ export const FogOfWarLayer: React.FC<FogOfWarLayerProps> = ({
     canvas,
     fogShapes,
     enabled,
+    fogMode,
     role,
     myPeerId,
     dmFogOpacity,
@@ -74,6 +77,7 @@ export const FogOfWarLayer: React.FC<FogOfWarLayerProps> = ({
     canvas,
     fogShapes,
     enabled,
+    fogMode,
     role,
     myPeerId,
     dmFogOpacity,
@@ -139,7 +143,11 @@ export const FogOfWarLayer: React.FC<FogOfWarLayerProps> = ({
       // Strictly filter shapes belonging to the current perspective
       const visibleShapes = p.fogShapes.filter((shape) => {
         if (p.role === 'player') {
-          // A player ONLY sees shapes specifically tagged for them (or explicitly 'all')
+          // Shared fog lets all players see everything revealed across the party
+          if (p.fogMode === 'shared') {
+            return true;
+          }
+          // Individual fog: player ONLY sees shapes specifically tagged for them (or explicitly 'all')
           if (p.myPeerId) {
             return shape.targetPeerId === p.myPeerId || shape.targetPeerId === 'all';
           }
@@ -148,6 +156,9 @@ export const FogOfWarLayer: React.FC<FogOfWarLayerProps> = ({
 
         // DM View
         if (p.dmViewMode === 'player-preview') {
+          if (p.fogMode === 'shared') {
+            return true;
+          }
           if (p.viewingPlayerId && p.viewingPlayerId !== 'all') {
             return shape.targetPeerId === p.viewingPlayerId || shape.targetPeerId === 'all';
           }

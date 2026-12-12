@@ -220,6 +220,21 @@ export const DEFAULT_MAPS: MapSettings[] = [
     gridColor: '#10B981',
     gridOpacity: 0.16,
   },
+  {
+    name: 'Blank Canvas',
+    imageUrl: svgToDataUri(`
+      <svg width="1800" height="1200" xmlns="http://www.w3.org/2000/svg">
+        <rect width="1800" height="1200" fill="#111827" />
+        <rect x="2" y="2" width="1796" height="1196" fill="none" stroke="#1F2937" stroke-width="4" />
+      </svg>
+    `),
+    width: 1800,
+    height: 1200,
+    gridSize: 60,
+    gridType: 'square',
+    gridColor: '#64748B',
+    gridOpacity: 0.25,
+  },
 ];
 
 // 2. Token Portrait Generators
@@ -246,83 +261,83 @@ function generateTokenSvg(name: string, symbol: string, bgColor: string, borderC
 
 // Curated Roster of Starter Tokens
 export const STARTER_TOKENS: Omit<VttToken, 'id' | 'x' | 'y'>[] = [
-  // Monsters
+  // SRD 5e Monsters
   {
     name: 'Ancient Red Dragon',
     avatarUrl: generateTokenSvg('Dragon', '🐉', '#450A0A', '#EF4444', true),
-    size: 3, // Huge (15ft)
+    size: 4, // Gargantuan (20ft)
     rotation: 0,
-    hpCurrent: 256,
-    hpMax: 256,
-    ac: 19,
+    hpCurrent: 546,
+    hpMax: 546,
+    ac: 22,
     isMonster: true,
     color: '#EF4444',
     visibleToPlayers: true,
   },
   {
-    name: 'Goblin Skirmisher',
+    name: 'Goblin',
     avatarUrl: generateTokenSvg('Goblin', '👺', '#14532D', '#22C55E', true),
-    size: 1, // Medium (5ft)
+    size: 1, // Small (5ft)
     rotation: 0,
-    hpCurrent: 14,
-    hpMax: 14,
-    ac: 13,
+    hpCurrent: 7,
+    hpMax: 7,
+    ac: 15,
     isMonster: true,
     color: '#22C55E',
     visibleToPlayers: true,
   },
   {
-    name: 'Skeleton Archer',
+    name: 'Skeleton',
     avatarUrl: generateTokenSvg('Skeleton', '💀', '#1E293B', '#94A3B8', true),
     size: 1,
     rotation: 0,
-    hpCurrent: 18,
-    hpMax: 18,
-    ac: 12,
+    hpCurrent: 13,
+    hpMax: 13,
+    ac: 13,
     isMonster: true,
     color: '#94A3B8',
     visibleToPlayers: true,
   },
   {
-    name: 'Orc Warchief',
+    name: 'Orc',
     avatarUrl: generateTokenSvg('Orc', '👹', '#365314', '#84CC16', true),
     size: 1,
     rotation: 0,
-    hpCurrent: 68,
-    hpMax: 68,
-    ac: 16,
+    hpCurrent: 15,
+    hpMax: 15,
+    ac: 13,
     isMonster: true,
     color: '#84CC16',
     visibleToPlayers: true,
   },
   {
-    name: 'Shadow Wraith',
+    name: 'Wraith',
     avatarUrl: generateTokenSvg('Wraith', '👻', '#18181B', '#A855F7', true),
     size: 1,
     rotation: 0,
-    hpCurrent: 45,
-    hpMax: 45,
+    hpCurrent: 67,
+    hpMax: 67,
     ac: 13,
     isMonster: true,
     color: '#A855F7',
     visibleToPlayers: true,
   },
   {
-    name: 'Gazer / Beholder',
-    avatarUrl: generateTokenSvg('Gazer', '👁️', '#581C87', '#C084FC', true),
+    name: 'Ogre',
+    avatarUrl: generateTokenSvg('Ogre', '🪨', '#7C2D12', '#F97316', true),
     size: 2, // Large (10ft)
     rotation: 0,
-    hpCurrent: 82,
-    hpMax: 82,
-    ac: 15,
+    hpCurrent: 59,
+    hpMax: 59,
+    ac: 11,
     isMonster: true,
-    color: '#C084FC',
+    color: '#F97316',
     visibleToPlayers: true,
   },
 
   // Heroes
   {
-    name: 'Sir Gareth (Paladin)',
+    name: 'Generic Paladin',
     avatarUrl: generateTokenSvg('Paladin', '⚔️', '#1E3A8A', '#38BDF8', false),
     size: 1,
     rotation: 0,
@@ -334,7 +349,7 @@ export const STARTER_TOKENS: Omit<VttToken, 'id' | 'x' | 'y'>[] = [
     visibleToPlayers: true,
   },
   {
-    name: 'Eldrin (Wizard)',
+    name: 'Generic Wizard',
     avatarUrl: generateTokenSvg('Wizard', '🔮', '#312E81', '#818CF8', false),
     size: 1,
     rotation: 0,
@@ -346,7 +361,7 @@ export const STARTER_TOKENS: Omit<VttToken, 'id' | 'x' | 'y'>[] = [
     visibleToPlayers: true,
   },
   {
-    name: 'Vesper (Rogue)',
+    name: 'Generic Rogue',
     avatarUrl: generateTokenSvg('Rogue', '🗡️', '#1C1917', '#F59E0B', false),
     size: 1,
     rotation: 0,
@@ -358,7 +373,7 @@ export const STARTER_TOKENS: Omit<VttToken, 'id' | 'x' | 'y'>[] = [
     visibleToPlayers: true,
   },
   {
-    name: 'Sister Lyra (Cleric)',
+    name: 'Generic Cleric',
     avatarUrl: generateTokenSvg('Cleric', '✨', '#701A75', '#F472B6', false),
     size: 1,
     rotation: 0,

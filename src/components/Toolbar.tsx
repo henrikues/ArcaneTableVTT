@@ -19,6 +19,7 @@ import {
   Maximize2,
   Dice5,
   FolderOpen,
+  PencilRuler,
 } from 'lucide-react';
 
 interface ToolbarProps {
@@ -206,6 +207,19 @@ export const Toolbar: React.FC<ToolbarProps> = ({
               }`}
             >
               <MapIcon className="w-5 h-5" />
+            </button>
+
+            <button
+              onClick={() => onSelectTool(activeTool === 'map-builder' ? 'select' : 'map-builder')}
+              aria-pressed={activeTool === 'map-builder'}
+              title="Map Architect: Terrain & Props (B) - Click again to close"
+              className={`p-2.5 rounded-lg transition-colors flex items-center justify-center ${
+                activeTool === 'map-builder'
+                  ? 'bg-amber-500 text-slate-950 font-bold shadow-md'
+                  : 'text-slate-300 hover:bg-slate-800 hover:text-amber-400'
+              }`}
+            >
+              <PencilRuler className="w-5 h-5" />
             </button>
 
             <button

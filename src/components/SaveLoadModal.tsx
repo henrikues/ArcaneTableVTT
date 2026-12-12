@@ -4,7 +4,16 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { FogRevealShape, MapSettings, SavedEncounter, VttToken } from '../types/vtt';
+import {
+  CustomPropAsset,
+  FogMode,
+  FogRevealShape,
+  MapProp,
+  MapSettings,
+  SavedEncounter,
+  TerrainType,
+  VttToken,
+} from '../types/vtt';
 import { X, Save, Download, Upload, Trash2, FolderOpen, Clock, Layers } from 'lucide-react';
 
 interface SaveLoadModalProps {
@@ -15,6 +24,12 @@ interface SaveLoadModalProps {
   currentFogShapes: FogRevealShape[];
   currentFogEnabled: boolean;
   defaultVisionRadius: number;
+  fogMode?: FogMode;
+  displayNpcHealth?: boolean;
+  displayNpcName?: boolean;
+  currentTerrainTiles: Record<string, TerrainType>;
+  currentMapProps: MapProp[];
+  currentCustomPropAssets: CustomPropAsset[];
   onLoadEncounter: (encounter: SavedEncounter) => void;
 }
 
@@ -28,6 +43,12 @@ export const SaveLoadModal: React.FC<SaveLoadModalProps> = ({
   currentFogShapes,
   currentFogEnabled,
   defaultVisionRadius,
+  fogMode = 'individual',
+  displayNpcHealth = true,
+  displayNpcName = true,
+  currentTerrainTiles,
+  currentMapProps,
+  currentCustomPropAssets,
   onLoadEncounter,
 }) => {
   const [saveName, setSaveName] = useState('');
@@ -74,6 +95,12 @@ export const SaveLoadModal: React.FC<SaveLoadModalProps> = ({
       fogShapes: currentFogShapes,
       fogEnabled: currentFogEnabled,
       defaultVisionRadius,
+      fogMode,
+      displayNpcHealth,
+      displayNpcName,
+      terrainTiles: currentTerrainTiles,
+      mapProps: currentMapProps,
+      customPropAssets: currentCustomPropAssets,
     };
 
     try {
@@ -99,6 +126,12 @@ export const SaveLoadModal: React.FC<SaveLoadModalProps> = ({
       fogShapes: currentFogShapes,
       fogEnabled: currentFogEnabled,
       defaultVisionRadius,
+      fogMode,
+      displayNpcHealth,
+      displayNpcName,
+      terrainTiles: currentTerrainTiles,
+      mapProps: currentMapProps,
+      customPropAssets: currentCustomPropAssets,
     };
 
     const jsonStr = JSON.stringify(encounter, null, 2);
@@ -115,6 +148,7 @@ export const SaveLoadModal: React.FC<SaveLoadModalProps> = ({
   // Import JSON file upload
   const handleImportJson = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
 
     const reader = new FileReader();
@@ -128,16 +162,26 @@ export const SaveLoadModal: React.FC<SaveLoadModalProps> = ({
             savedAt: parsed.savedAt || Date.now(),
             mapSettings: parsed.mapSettings,
             tokens: parsed.tokens,
-            fogShapes: parsed.fogShapes || [],
-            fogEnabled: parsed.fogEnabled !== undefined ? parsed.fogEnabled : true,
-            defaultVisionRadius: parsed.defaultVisionRadius || 60,
+            fogShapes: Array.isArray(parsed.fogShapes) ? parsed.fogShapes : [],
+            fogEnabled: parsed.fogEnabled !== undefined ? Boolean(parsed.fogEnabled) : true,
+            defaultVisionRadius: Number(parsed.defaultVisionRadius) || 60,
+            fogMode: parsed.fogMode === 'shared' ? 'shared' : 'individual',
+            displayNpcHealth: parsed.displayNpcHealth !== undefined ? Boolean(parsed.displayNpcHealth) : true,
+            displayNpcName: parsed.displayNpcName !== undefined ? Boolean(parsed.displayNpcName) : true,
+            terrainTiles: parsed.terrainTiles && typeof parsed.terrainTiles === 'object' ? parsed.terrainTiles : {},
+            mapProps: Array.isArray(parsed.mapProps) ? parsed.mapProps : [],
+            customPropAssets: Array.isArray(parsed.customPropAssets) ? parsed.customPropAssets : [],
           };
 
-          // Also save imported into LocalStorage
-          const existing = savedList.filter((item) => item.name !== encounter.name);
-          const updated = [encounter, ...existing];
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-          setSavedList(updated);
+          // Best-effort cache in LocalStorage; never block loading if quota is exceeded
+          try {
+            const existing = savedList.filter((item) => item.name !== encounter.name);
+            const updated = [encounter, ...existing];
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+            setSavedList(updated);
+          } catch {
+            // Quota exceeded on large custom maps/props; still load directly onto the board
+          }
 
           onLoadEncounter(encounter);
           onClose();
@@ -254,12 +298,26 @@ export const SaveLoadModal: React.FC<SaveLoadModalProps> = ({
                 <div className="flex justify-between text-slate-400">
                   <span>Fog of War:</span>
                   <span className="font-medium text-slate-200">
-                    {currentFogEnabled ? `${currentFogShapes.length} reveals active` : 'Disabled'}
+                    {currentFogEnabled
+                      ? `${currentFogShapes.length} reveals (${fogMode === 'shared' ? 'Shared' : 'Individual'})`
+                      : 'Disabled'}
+                  </span>
+                </div>
+                <div className="flex justify-between text-slate-400">
+                  <span>NPC Player Display:</span>
+                  <span className="font-medium text-slate-200">
+                    Health {displayNpcHealth ? 'On' : 'Off'} · Name {displayNpcName ? 'On' : 'Off'}
                   </span>
                 </div>
                 <div className="flex justify-between text-slate-400">
                   <span>Player Vision Radius:</span>
                   <span className="font-medium text-slate-200">{defaultVisionRadius} ft</span>
+                </div>
+                <div className="flex justify-between text-slate-400">
+                  <span>Built Terrain &amp; Props:</span>
+                  <span className="font-medium text-slate-200">
+                    {Object.keys(currentTerrainTiles).length} tiles · {currentMapProps.length} props
+                  </span>
                 </div>
               </div>
 

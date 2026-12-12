@@ -7,7 +7,7 @@ import React, { useState, useMemo } from 'react';
 import { STARTER_TOKENS } from '../data/defaultAssets';
 import { MONSTER_CATALOG, MonsterCatalogEntry, getMonsterTokenUrl } from '../data/monsterCatalog';
 import { ConnectedPeer, VttToken } from '../types/vtt';
-import { X, Plus, Upload, Trash2, Eye, EyeOff, UserCheck, UserX, Search, ChevronLeft, ChevronRight } from 'lucide-react';
+import { X, Plus, Upload, Trash2, Eye, EyeOff, UserCheck, UserX, Search, ChevronLeft, ChevronRight, Pencil, Check } from 'lucide-react';
 import { playTokenPlaceSound } from '../utils/audio';
 
 interface TokenDrawerProps {
@@ -20,8 +20,38 @@ interface TokenDrawerProps {
   onDeleteToken: (tokenId: string) => void;
   onToggleVisibility: (tokenId: string) => void;
   onAssignToken: (tokenId: string, peerId?: string, playerName?: string, color?: string) => void;
+  onChangeTokenVision?: (tokenId: string, visionRadius: number) => void;
+  onRenameToken?: (tokenId: string, newName: string) => void;
   onKickPeer?: (peerId: string) => void;
 }
+
+type ExistingTokenOption =
+  | {
+      kind: 'starter';
+      key: string;
+      name: string;
+      subtitle: string;
+      searchText: string;
+      avatarUrl: string;
+      color: string;
+      hp: number;
+      ac: number;
+      size: number;
+      isMonster: boolean;
+    }
+  | {
+      kind: 'monster';
+      key: string;
+      name: string;
+      subtitle: string;
+      searchText: string;
+      monster: MonsterCatalogEntry;
+      color: string;
+      hp: number;
+      ac: number;
+      size: number;
+      isMonster: true;
+    };
 
 export const TokenDrawer: React.FC<TokenDrawerProps> = ({
   isOpen,
@@ -33,25 +63,77 @@ export const TokenDrawer: React.FC<TokenDrawerProps> = ({
   onDeleteToken,
   onToggleVisibility,
   onAssignToken,
+  onChangeTokenVision,
+  onRenameToken,
   onKickPeer,
 }) => {
-  const [tab, setTab] = useState<'roster' | 'players' | 'monsters' | 'heroes' | 'custom'>('players');
+  const [tab, setTab] = useState<'roster' | 'players' | 'monsters' | 'custom'>('players');
 
   // Custom token form state
   const [customName, setCustomName] = useState('');
+  const [nameEditedManually, setNameEditedManually] = useState(false);
   const [customHp, setCustomHp] = useState(30);
   const [customAc, setCustomAc] = useState(14);
   const [customSize, setCustomSize] = useState(1);
   const [customColor, setCustomColor] = useState('#EF4444');
-  const [customIsMonster, setCustomIsMonster] = useState(true);
+  const [customIsMonster, setCustomIsMonster] = useState(false);
   const [customImageUri, setCustomImageUri] = useState<string | null>(null);
   const [customAssignedPeerId, setCustomAssignedPeerId] = useState<string>('');
   const [customVision, setCustomVision] = useState<number>(defaultVisionRadius);
+  const [pickedExistingKey, setPickedExistingKey] = useState<string | null>(null);
 
-  // Monster catalog search & variant picker state
+  // Active Board inline rename state
+  const [editingTokenId, setEditingTokenId] = useState<string | null>(null);
+  const [editingTokenName, setEditingTokenName] = useState('');
+
+  // Search queries across all sub-tabs
+  const [playerSearch, setPlayerSearch] = useState('');
+  const [rosterSearch, setRosterSearch] = useState('');
   const [monsterSearch, setMonsterSearch] = useState('');
+  const [customPickerSearch, setCustomPickerSearch] = useState('');
+
+  // Variant picker state for multi-variant monster artwork
   const [variantIndices, setVariantIndices] = useState<Record<string, number>>({});
 
+  // Sorted player peers (A-Z)
+  const sortedPlayerPeers = useMemo(
+    () =>
+      connectedPeers
+        .filter((p) => !p.isHost)
+        .sort((a, b) => a.playerName.localeCompare(b.playerName)),
+    [connectedPeers]
+  );
+
+  // Filtered players (A-Z)
+  const filteredPlayers = useMemo(() => {
+    const q = playerSearch.trim().toLowerCase();
+    if (!q) return sortedPlayerPeers;
+    return sortedPlayerPeers.filter(
+      (p) =>
+        p.playerName.toLowerCase().includes(q) ||
+        p.peerId.toLowerCase().includes(q)
+    );
+  }, [sortedPlayerPeers, playerSearch]);
+
+  // All board tokens sorted alphabetically (A-Z) — includes custom, hero, and monster tokens
+  const sortedBoardTokens = useMemo(
+    () => [...tokens].sort((a, b) => a.name.localeCompare(b.name)),
+    [tokens]
+  );
+
+  // Filtered active board tokens (A-Z)
+  const filteredRosterTokens = useMemo(() => {
+    const q = rosterSearch.trim().toLowerCase();
+    if (!q) return sortedBoardTokens;
+    return sortedBoardTokens.filter(
+      (t) =>
+        t.name.toLowerCase().includes(q) ||
+        (t.assignedPlayerName && t.assignedPlayerName.toLowerCase().includes(q)) ||
+        (t.isMonster ? 'monster npc' : 'hero player').includes(q)
+    );
+  }, [sortedBoardTokens, rosterSearch]);
+
+  // Filtered monsters (A-Z)
   const filteredMonsters = useMemo(() => {
     const q = monsterSearch.trim().toLowerCase();
     const list = q
@@ -67,9 +149,47 @@ export const TokenDrawer: React.FC<TokenDrawerProps> = ({
     return [...list].sort((a, b) => a.name.localeCompare(b.name));
   }, [monsterSearch]);
 
-  if (!isOpen) return null;
+  // Combined library of all starter tokens (heroes + starter monsters) and monster catalog (A-Z)
+  const allExistingTokens = useMemo<ExistingTokenOption[]>(() => {
+    const starters: ExistingTokenOption[] = STARTER_TOKENS.map((s) => ({
+      kind: 'starter',
+      key: `starter:${s.name}`,
+      name: s.name,
+      subtitle: s.isMonster ? 'Starter Monster' : 'Starter Hero',
+      searchText: `${s.name} ${s.isMonster ? 'starter monster' : 'starter hero'}`.toLowerCase(),
+      avatarUrl: s.avatarUrl,
+      color: s.color,
+      hp: s.hpMax,
+      ac: s.ac ?? 10,
+      size: s.size,
+      isMonster: s.isMonster,
+    }));
 
-  const playerPeers = connectedPeers.filter((p) => !p.isHost);
+    const monsters: ExistingTokenOption[] = MONSTER_CATALOG.map((m) => ({
+      kind: 'monster',
+      key: `monster:${m.name}`,
+      name: m.name,
+      subtitle: `${m.creatureType} · CR ${m.cr}`,
+      searchText: `${m.name} ${m.creatureType} ${m.sizeLabel} cr ${m.cr} monster`.toLowerCase(),
+      monster: m,
+      color: m.color,
+      hp: m.hp,
+      ac: m.ac,
+      size: m.size,
+      isMonster: true,
+    }));
+
+    return [...starters, ...monsters].sort((a, b) => a.name.localeCompare(b.name));
+  }, []);
+
+  // Filtered existing tokens for the + Custom picker (A-Z)
+  const filteredExistingTokens = useMemo(() => {
+    const q = customPickerSearch.trim().toLowerCase();
+    if (!q) return allExistingTokens;
+    return allExistingTokens.filter((item) => item.searchText.includes(q));
+  }, [allExistingTokens, customPickerSearch]);
+
+  if (!isOpen) return null;
 
   const handleCustomUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -79,6 +199,7 @@ export const TokenDrawer: React.FC<TokenDrawerProps> = ({
     reader.onload = (ev) => {
       if (typeof ev.target?.result === 'string') {
         setCustomImageUri(ev.target.result);
+        setPickedExistingKey(null);
       }
     };
     reader.readAsDataURL(file);
@@ -88,7 +209,7 @@ export const TokenDrawer: React.FC<TokenDrawerProps> = ({
     e.preventDefault();
     if (!customName.trim()) return;
 
-    const assignedPeer = playerPeers.find((p) => p.peerId === customAssignedPeerId);
+    const assignedPeer = sortedPlayerPeers.find((p) => p.peerId === customAssignedPeerId);
 
     playTokenPlaceSound();
     onSpawnToken({
@@ -116,19 +237,32 @@ export const TokenDrawer: React.FC<TokenDrawerProps> = ({
     });
 
     setCustomName('');
+    setNameEditedManually(false);
     setCustomImageUri(null);
+    setPickedExistingKey(null);
     setCustomAssignedPeerId('');
+    setCustomPickerSearch('');
+    setCustomIsMonster(false);
     setTab('roster');
   };
 
-  const handleSpawnStarter = (starter: (typeof STARTER_TOKENS)[0]) => {
-    playTokenPlaceSound();
-    onSpawnToken({
-      ...starter,
-      visionRadius: defaultVisionRadius,
-      x: 900 + (Math.random() * 120 - 60),
-      y: 600 + (Math.random() * 120 - 60),
-    });
+  const handleStartRenameToken = (token: VttToken) => {
+    setEditingTokenId(token.id);
+    setEditingTokenName(token.name);
+  };
+
+  const handleCommitRenameToken = (tokenId: string) => {
+    const trimmed = editingTokenName.trim();
+    if (trimmed && onRenameToken) {
+      onRenameToken(tokenId, trimmed);
+    }
+    setEditingTokenId(null);
+    setEditingTokenName('');
+  };
+
+  const handleCancelRenameToken = () => {
+    setEditingTokenId(null);
+    setEditingTokenName('');
   };
 
   const handleSpawnCatalogMonster = (monster: MonsterCatalogEntry) => {
@@ -154,38 +288,57 @@ export const TokenDrawer: React.FC<TokenDrawerProps> = ({
 
   const cycleMonsterVariant = (monster: MonsterCatalogEntry, delta: number, e: React.MouseEvent) => {
     e.stopPropagation();
+    e.preventDefault();
     if (monster.variants.length <= 1) return;
-    setVariantIndices((prev) => {
-      const current = prev[monster.name] || 0;
-      const next = (current + delta + monster.variants.length) % monster.variants.length;
-      return { ...prev, [monster.name]: next };
-    });
+    const current = variantIndices[monster.name] || 0;
+    const next = (current + delta + monster.variants.length) % monster.variants.length;
+    setVariantIndices((prev) => ({ ...prev, [monster.name]: next }));
+
+    if (pickedExistingKey === `monster:${monster.name}`) {
+      setCustomImageUri(getMonsterTokenUrl(monster.variants[next] || monster.variants[0]));
+    }
   };
 
-  // Quick Spawn a token for a connected player
-  const handleQuickSpawnForPlayer = (peer: ConnectedPeer) => {
-    playTokenPlaceSound();
-    onSpawnToken({
-      name: peer.playerName,
-      avatarUrl: `data:image/svg+xml;utf8,<svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><circle cx="60" cy="60" r="56" fill="%230F172A" stroke="${encodeURIComponent(
-        peer.color
-      )}" stroke-width="6" /><circle cx="60" cy="60" r="48" fill="none" stroke="${encodeURIComponent(
-        peer.color
-      )}" stroke-width="2" /><text x="60" y="68" font-family="Cinzel, serif" font-size="36" font-weight="bold" fill="%23FFFFFF" text-anchor="middle" dominant-baseline="middle">🛡️</text></svg>`,
-      size: 1,
-      rotation: 0,
-      hpCurrent: 45,
-      hpMax: 45,
-      ac: 15,
-      isMonster: false,
-      color: peer.color,
-      visibleToPlayers: true,
-      assignedPeerId: peer.peerId,
-      assignedPlayerName: peer.playerName,
-      visionRadius: defaultVisionRadius,
-      x: 900 + (Math.random() * 80 - 40),
-      y: 600 + (Math.random() * 80 - 40),
-    });
+  // Redirect DM to "+ Custom" tab pre-filled for this connected player
+  const handleStartSpawnForPlayer = (peer: ConnectedPeer) => {
+    setCustomName(peer.playerName);
+    setNameEditedManually(true);
+    setCustomAssignedPeerId(peer.peerId);
+    setCustomColor(peer.color);
+    setCustomIsMonster(false);
+    setCustomImageUri(null);
+    setPickedExistingKey(null);
+    setCustomVision(defaultVisionRadius);
+    setCustomHp(45);
+    setCustomAc(15);
+    setCustomSize(1);
+    setTab('custom');
+  };
+
+  const handleSelectExistingInCustom = (item: ExistingTokenOption) => {
+    const imgUrl =
+      item.kind === 'starter'
+        ? item.avatarUrl
+        : getMonsterTokenUrl(
+            item.monster.variants[variantIndices[item.monster.name] || 0] ||
+              item.monster.variants[0]
+          );
+
+    setCustomImageUri(imgUrl);
+    setPickedExistingKey(item.key);
+
+    // If not currently configuring a player-assigned token, also pre-fill template stats/name
+    if (!customAssignedPeerId) {
+      if (!nameEditedManually || !customName.trim()) {
+        setCustomName(item.name);
+        setNameEditedManually(false);
+      }
+      setCustomHp(item.hp);
+      setCustomAc(item.ac);
+      setCustomSize(item.size);
+      setCustomColor(item.color);
+      setCustomIsMonster(item.isMonster);
+    }
   };
 
   return (
@@ -214,7 +367,7 @@ export const TokenDrawer: React.FC<TokenDrawerProps> = ({
               : 'border-transparent text-slate-400 hover:text-slate-200'
           }`}
         >
-          Players ({playerPeers.length})
+          Players ({sortedPlayerPeers.length})
         </button>
         <button
           onClick={() => setTab('roster')}
@@ -234,17 +387,7 @@ export const TokenDrawer: React.FC<TokenDrawerProps> = ({
               : 'border-transparent text-slate-400 hover:text-slate-200'
           }`}
         >
-          Monsters
-        </button>
-        <button
-          onClick={() => setTab('heroes')}
-          className={`px-3 py-2 text-xs font-semibold rounded-t-lg transition-colors border-b-2 whitespace-nowrap ${
-            tab === 'heroes'
-              ? 'border-amber-500 text-amber-400 bg-slate-900/80'
-              : 'border-transparent text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          Heroes
+          + Monsters
         </button>
         <button
           onClick={() => setTab('custom')}
@@ -263,18 +406,51 @@ export const TokenDrawer: React.FC<TokenDrawerProps> = ({
         {/* TAB 1: CONNECTED PLAYERS & TOKEN ASSIGNMENT */}
         {tab === 'players' && (
           <div className="space-y-3">
-            <div className="p-3 bg-slate-950/50 rounded-xl border border-slate-800 text-xs text-slate-300">
-              <span className="font-semibold text-amber-400 block mb-0.5">Player Token Assignment:</span>
-              <span>Assign existing board tokens to connected players or click below to spawn a new character token with personalized fog of war vision.</span>
+            {/* Sticky Search Bar */}
+            <div className="sticky top-0 z-10 bg-slate-900/95 backdrop-blur-md pb-2 -mx-1 px-1 pt-0.5 space-y-1.5">
+              <div className="relative">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={playerSearch}
+                  onChange={(e) => setPlayerSearch(e.target.value)}
+                  placeholder="Search connected players..."
+                  className="w-full pl-9 pr-8 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 transition-colors"
+                />
+                {playerSearch && (
+                  <button
+                    type="button"
+                    onClick={() => setPlayerSearch('')}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-0.5"
+                    title="Clear search"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+              <div className="flex items-center justify-between text-[10px] text-slate-400 px-1">
+                <span>
+                  {filteredPlayers.length} of {sortedPlayerPeers.length} players (A–Z)
+                </span>
+              </div>
             </div>
 
-            {playerPeers.length === 0 ? (
+            <div className="p-3 bg-slate-950/50 rounded-xl border border-slate-800 text-xs text-slate-300">
+              <span className="font-semibold text-amber-400 block mb-0.5">Player Token Assignment:</span>
+              <span>Assign any board token to connected players or click Spawn Token to create one in + Custom.</span>
+            </div>
+
+            {sortedPlayerPeers.length === 0 ? (
               <div className="text-center py-10 text-slate-500 text-xs">
                 No players connected yet. Send your invite link using the top bar!
               </div>
+            ) : filteredPlayers.length === 0 ? (
+              <div className="text-center py-10 text-slate-500 text-xs">
+                No players matched &ldquo;{playerSearch}&rdquo;.
+              </div>
             ) : (
-              playerPeers.map((peer) => {
-                const assignedToken = tokens.find((t) => t.assignedPeerId === peer.peerId);
+              filteredPlayers.map((peer) => {
+                const assignedToken = sortedBoardTokens.find((t) => t.assignedPeerId === peer.peerId);
 
                 return (
                   <div
@@ -300,7 +476,7 @@ export const TokenDrawer: React.FC<TokenDrawerProps> = ({
                           </span>
                         ) : (
                           <button
-                            onClick={() => handleQuickSpawnForPlayer(peer)}
+                            onClick={() => handleStartSpawnForPlayer(peer)}
                             className="text-[11px] font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 px-2.5 py-1 rounded-lg transition-colors shadow-sm flex items-center gap-1"
                           >
                             <Plus className="w-3 h-3" /> Spawn Token
@@ -318,7 +494,7 @@ export const TokenDrawer: React.FC<TokenDrawerProps> = ({
                       </div>
                     </div>
 
-                    {/* Token selector for this player */}
+                    {/* Token selector for this player (includes ALL board tokens, custom + starter + monster, A-Z) */}
                     <div className="pt-2 border-t border-slate-800/80">
                       <div className="text-[10px] text-slate-400 uppercase tracking-wider mb-1">Assigned Miniature</div>
                       <select
@@ -336,20 +512,40 @@ export const TokenDrawer: React.FC<TokenDrawerProps> = ({
                         className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-amber-500"
                       >
                         <option value="">-- No Token Assigned --</option>
-                        {tokens
-                          .filter((t) => !t.isMonster)
-                          .map((t) => (
-                            <option key={t.id} value={t.id}>
-                              {t.name} {t.assignedPlayerName ? `(assigned to ${t.assignedPlayerName})` : ''}
-                            </option>
-                          ))}
+                        {sortedBoardTokens.map((t) => (
+                          <option key={t.id} value={t.id}>
+                            {t.name}
+                            {t.isMonster ? ' [NPC]' : ''}
+                            {t.assignedPlayerName ? ` (assigned to ${t.assignedPlayerName})` : ''}
+                          </option>
+                        ))}
                       </select>
                     </div>
 
                     {assignedToken && (
-                      <div className="flex items-center justify-between text-[11px] text-slate-400 bg-slate-900/60 p-2 rounded-lg">
-                        <span>Personal Vision Radius:</span>
-                        <span className="font-mono text-cyan-400 font-bold">{assignedToken.visionRadius || defaultVisionRadius} ft</span>
+                      <div className="space-y-1.5 pt-2 border-t border-slate-800/80">
+                        <div className="flex justify-between text-[11px] text-slate-400">
+                          <span>Vision Range (Fog)</span>
+                          <span className="font-mono text-cyan-400 font-bold">
+                            {assignedToken.visionRadius || defaultVisionRadius} ft
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-4 gap-1">
+                          {[30, 60, 90, 120].map((radius) => (
+                            <button
+                              type="button"
+                              key={radius}
+                              onClick={() => onChangeTokenVision?.(assignedToken.id, radius)}
+                              className={`py-1 rounded text-center text-[11px] font-mono transition-colors ${
+                                (assignedToken.visionRadius || defaultVisionRadius) === radius
+                                  ? 'bg-cyan-500 text-slate-950 font-bold'
+                                  : 'bg-slate-900 hover:bg-slate-700 text-slate-300 border border-slate-700/60'
+                              }`}
+                            >
+                              {radius}ft
+                            </button>
+                          ))}
+                        </div>
                       </div>
                     )}
                   </div>
@@ -361,80 +557,170 @@ export const TokenDrawer: React.FC<TokenDrawerProps> = ({
 
         {/* TAB 2: ACTIVE TOKENS ON BOARD */}
         {tab === 'roster' && (
-          <div className="space-y-2">
-            {tokens.length === 0 ? (
+          <div className="space-y-3">
+            {/* Sticky Search Bar */}
+            <div className="sticky top-0 z-10 bg-slate-900/95 backdrop-blur-md pb-2 -mx-1 px-1 pt-0.5 space-y-1.5">
+              <div className="relative">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={rosterSearch}
+                  onChange={(e) => setRosterSearch(e.target.value)}
+                  placeholder="Search active board tokens or owners..."
+                  className="w-full pl-9 pr-8 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 transition-colors"
+                />
+                {rosterSearch && (
+                  <button
+                    type="button"
+                    onClick={() => setRosterSearch('')}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-0.5"
+                    title="Clear search"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+              <div className="flex items-center justify-between text-[10px] text-slate-400 px-1">
+                <span>
+                  {filteredRosterTokens.length} of {sortedBoardTokens.length} tokens (A–Z)
+                </span>
+              </div>
+            </div>
+
+            {sortedBoardTokens.length === 0 ? (
               <div className="text-center py-12 text-slate-500 text-sm">
-                No tokens on canvas. Click Monsters or Heroes above to summon!
+                No tokens on canvas. Click + Monsters or + Custom above to summon!
+              </div>
+            ) : filteredRosterTokens.length === 0 ? (
+              <div className="text-center py-10 text-slate-500 text-xs">
+                No active tokens matched &ldquo;{rosterSearch}&rdquo;.
               </div>
             ) : (
-              tokens.map((token) => (
-                <div
-                  key={token.id}
-                  className="p-3 rounded-xl bg-slate-800/60 border border-slate-700/60 hover:border-slate-600 transition-colors space-y-2"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <img
-                        src={token.avatarUrl}
-                        alt={token.name}
-                        className="w-10 h-10 rounded-full border-2 object-cover shrink-0"
-                        style={{ borderColor: token.color }}
-                      />
-                      <div>
-                        <div className="text-xs font-bold text-white flex items-center gap-1.5">
-                          <span>{token.name}</span>
-                          <span className="text-[10px] text-slate-400 font-mono">({token.size}x{token.size})</span>
+              <div className="space-y-2">
+                {filteredRosterTokens.map((token) => {
+                  const isEditing = editingTokenId === token.id;
+
+                  return (
+                  <div
+                    key={token.id}
+                    className="p-3 rounded-xl bg-slate-800/60 border border-slate-700/60 hover:border-slate-600 transition-colors space-y-2"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        <img
+                          src={token.avatarUrl}
+                          alt={token.name}
+                          className="w-10 h-10 rounded-full border-2 object-cover shrink-0"
+                          style={{ borderColor: token.color }}
+                        />
+                        <div className="min-w-0 flex-1">
+                          {isEditing ? (
+                            <div className="flex items-center gap-1 mb-0.5">
+                              <input
+                                type="text"
+                                autoFocus
+                                value={editingTokenName}
+                                onChange={(e) => setEditingTokenName(e.target.value)}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter') {
+                                    e.preventDefault();
+                                    handleCommitRenameToken(token.id);
+                                  } else if (e.key === 'Escape') {
+                                    e.preventDefault();
+                                    handleCancelRenameToken();
+                                  }
+                                }}
+                                className="w-full min-w-0 px-2 py-0.5 bg-slate-900 border border-amber-500 rounded text-xs font-bold text-white focus:outline-none"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => handleCommitRenameToken(token.id)}
+                                title="Save name"
+                                className="p-1 text-emerald-400 hover:bg-emerald-950/50 rounded transition-colors shrink-0"
+                              >
+                                <Check className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={handleCancelRenameToken}
+                                title="Cancel rename"
+                                className="p-1 text-slate-400 hover:text-white hover:bg-slate-700 rounded transition-colors shrink-0"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          ) : (
+                            <div className="text-xs font-bold text-white flex items-center gap-1.5 min-w-0">
+                              <span
+                                className="truncate cursor-pointer hover:text-amber-300 transition-colors"
+                                onDoubleClick={() => handleStartRenameToken(token)}
+                                title="Double-click or click pencil to rename"
+                              >
+                                {token.name}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => handleStartRenameToken(token)}
+                                title="Rename token"
+                                className="p-0.5 text-slate-400 hover:text-amber-400 rounded transition-colors shrink-0"
+                              >
+                                <Pencil className="w-3 h-3" />
+                              </button>
+                              <span className="text-[10px] text-slate-400 font-mono shrink-0">({token.size}x{token.size})</span>
+                            </div>
+                          )}
+                          <div className="text-[11px] text-slate-400 font-mono">
+                            HP: {token.hpCurrent}/{token.hpMax} · AC: {token.ac ?? 10}
+                          </div>
                         </div>
-                        <div className="text-[11px] text-slate-400 font-mono">
-                          HP: {token.hpCurrent}/{token.hpMax} · AC: {token.ac ?? 10}
-                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          onClick={() => onToggleVisibility(token.id)}
+                          title={token.visibleToPlayers ? 'Visible to players' : 'Hidden from players'}
+                          className={`p-1.5 rounded-lg transition-colors ${
+                            token.visibleToPlayers
+                              ? 'text-emerald-400 hover:bg-emerald-950/40'
+                              : 'text-slate-500 hover:bg-slate-700'
+                          }`}
+                        >
+                          {token.visibleToPlayers ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+                        </button>
+                        <button
+                          onClick={() => onDeleteToken(token.id)}
+                          title="Remove Token"
+                          className="p-1.5 rounded-lg text-red-400 hover:bg-red-950/40 hover:text-red-300 transition-colors"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1">
-                      <button
-                        onClick={() => onToggleVisibility(token.id)}
-                        title={token.visibleToPlayers ? 'Visible to players' : 'Hidden from players'}
-                        className={`p-1.5 rounded-lg transition-colors ${
-                          token.visibleToPlayers
-                            ? 'text-emerald-400 hover:bg-emerald-950/40'
-                            : 'text-slate-500 hover:bg-slate-700'
-                        }`}
+                    {/* Token Assignment & Vision */}
+                    <div className="flex items-center justify-between pt-1 border-t border-slate-800/80 text-[11px]">
+                      <span className="text-slate-400">Owner:</span>
+                      <select
+                        value={token.assignedPeerId || ''}
+                        onChange={(e) => {
+                          const targetId = e.target.value;
+                          const peer = sortedPlayerPeers.find((p) => p.peerId === targetId);
+                          onAssignToken(token.id, targetId || undefined, peer?.playerName, peer?.color);
+                        }}
+                        className="px-2 py-0.5 bg-slate-900 border border-slate-700 rounded text-xs text-white"
                       >
-                        {token.visibleToPlayers ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
-                      </button>
-                      <button
-                        onClick={() => onDeleteToken(token.id)}
-                        title="Remove Token"
-                        className="p-1.5 rounded-lg text-red-400 hover:bg-red-950/40 hover:text-red-300 transition-colors"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                        <option value="">Unassigned (DM)</option>
+                        {sortedPlayerPeers.map((p) => (
+                          <option key={p.peerId} value={p.peerId}>
+                            {p.playerName}
+                          </option>
+                        ))}
+                      </select>
                     </div>
                   </div>
-
-                  {/* Token Assignment & Vision */}
-                  <div className="flex items-center justify-between pt-1 border-t border-slate-800/80 text-[11px]">
-                    <span className="text-slate-400">Owner:</span>
-                    <select
-                      value={token.assignedPeerId || ''}
-                      onChange={(e) => {
-                        const targetId = e.target.value;
-                        const peer = playerPeers.find((p) => p.peerId === targetId);
-                        onAssignToken(token.id, targetId || undefined, peer?.playerName, peer?.color);
-                      }}
-                      className="px-2 py-0.5 bg-slate-900 border border-slate-700 rounded text-xs text-white"
-                    >
-                      <option value="">Unassigned (DM)</option>
-                      {playerPeers.map((p) => (
-                        <option key={p.peerId} value={p.peerId}>
-                          {p.playerName}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-              ))
+                  );
+                })}
+              </div>
             )}
           </div>
         )}
@@ -555,33 +841,6 @@ export const TokenDrawer: React.FC<TokenDrawerProps> = ({
           </div>
         )}
 
-        {/* TAB 4: STARTER HEROES */}
-        {tab === 'heroes' && (
-          <div className="grid grid-cols-2 gap-3">
-            {STARTER_TOKENS.filter((t) => !t.isMonster).map((starter, idx) => (
-              <button
-                key={idx}
-                onClick={() => handleSpawnStarter(starter)}
-                className="flex flex-col items-center p-3 rounded-xl bg-slate-800/60 border border-slate-700/60 hover:border-cyan-500/60 hover:bg-slate-800 transition-all text-center group"
-              >
-                <img
-                  src={starter.avatarUrl}
-                  alt={starter.name}
-                  className="w-14 h-14 rounded-full border-2 mb-2 group-hover:scale-105 transition-transform"
-                  style={{ borderColor: starter.color }}
-                />
-                <span className="text-xs font-bold text-white truncate max-w-full">{starter.name}</span>
-                <span className="text-[10px] text-slate-400 font-mono">
-                  HP {starter.hpMax} · AC {starter.ac}
-                </span>
-                <span className="mt-2 text-[11px] text-cyan-400 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <Plus className="w-3.5 h-3.5" /> Place Hero
-                </span>
-              </button>
-            ))}
-          </div>
-        )}
-
         {/* TAB 5: CUSTOM TOKEN CREATOR */}
         {tab === 'custom' && (
           <form onSubmit={handleCreateCustom} className="space-y-3">
@@ -591,8 +850,11 @@ export const TokenDrawer: React.FC<TokenDrawerProps> = ({
                 type="text"
                 required
                 value={customName}
-                onChange={(e) => setCustomName(e.target.value)}
-                placeholder="e.g. Goblin King, Owlbear, Rogue"
+                onChange={(e) => {
+                  setCustomName(e.target.value);
+                  setNameEditedManually(true);
+                }}
+                placeholder="e.g. Bugbear, Owlbear, Rogue"
                 className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500"
               />
             </div>
@@ -602,11 +864,22 @@ export const TokenDrawer: React.FC<TokenDrawerProps> = ({
               <label className="block text-xs font-medium text-slate-300 mb-1">Assign to Player (Optional)</label>
               <select
                 value={customAssignedPeerId}
-                onChange={(e) => setCustomAssignedPeerId(e.target.value)}
+                onChange={(e) => {
+                  const nextPeerId = e.target.value;
+                  setCustomAssignedPeerId(nextPeerId);
+                  const selectedPeer = sortedPlayerPeers.find((p) => p.peerId === nextPeerId);
+                  if (selectedPeer) {
+                    setCustomIsMonster(false);
+                    setCustomColor(selectedPeer.color);
+                    if (!customName.trim() || !nameEditedManually) {
+                      setCustomName(selectedPeer.playerName);
+                    }
+                  }
+                }}
                 className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-amber-500"
               >
                 <option value="">-- Unassigned (DM Controlled) --</option>
-                {playerPeers.map((p) => (
+                {sortedPlayerPeers.map((p) => (
                   <option key={p.peerId} value={p.peerId}>
                     {p.playerName}
                   </option>
@@ -676,32 +949,155 @@ export const TokenDrawer: React.FC<TokenDrawerProps> = ({
               />
             </div>
 
+            {/* Custom Portrait Upload */}
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">Custom Portrait Image</label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-xs font-medium text-slate-300">Portrait Artwork</label>
+                {customImageUri && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCustomImageUri(null);
+                      setPickedExistingKey(null);
+                    }}
+                    className="text-[11px] text-slate-400 hover:text-rose-400 transition-colors"
+                  >
+                    Clear portrait
+                  </button>
+                )}
+              </div>
               <label className="flex flex-col items-center justify-center border-2 border-dashed border-slate-700 hover:border-amber-500 rounded-xl p-3 cursor-pointer bg-slate-800/40 transition-colors">
                 {customImageUri ? (
-                  <img src={customImageUri} alt="Preview" className="w-16 h-16 rounded-full object-cover border-2 border-amber-500" />
+                  <div className="flex flex-col items-center gap-1.5">
+                    <img
+                      src={customImageUri}
+                      alt="Preview"
+                      className="w-16 h-16 rounded-full object-cover border-2 bg-slate-950"
+                      style={{ borderColor: customColor }}
+                    />
+                    <span className="text-[10px] text-slate-400">Click to upload another image</span>
+                  </div>
                 ) : (
                   <div className="flex flex-col items-center text-slate-400">
-                    <Upload className="w-6 h-6 mb-1 text-slate-500" />
-                    <span className="text-[11px]">Upload PNG / JPG token</span>
+                    <Upload className="w-5 h-5 mb-1 text-slate-500" />
+                    <span className="text-[11px]">Upload PNG / JPG / WEBP or pick below</span>
                   </div>
                 )}
                 <input type="file" accept="image/*" onChange={handleCustomUpload} className="hidden" />
               </label>
             </div>
 
-            <div className="flex items-center gap-2 pt-1">
-              <input
-                type="checkbox"
-                id="isMonsterCheck"
-                checked={customIsMonster}
-                onChange={(e) => setCustomIsMonster(e.target.checked)}
-                className="accent-amber-500 rounded"
-              />
-              <label htmlFor="isMonsterCheck" className="text-xs text-slate-300">
-                Mark as Monster / NPC
-              </label>
+            {/* Pick from Existing Monster & Starter Tokens */}
+            <div className="space-y-2 pt-1">
+              <div className="flex items-center justify-between">
+                <label className="block text-xs font-medium text-slate-300">
+                  Pick from Existing Tokens
+                </label>
+                <span className="text-[10px] text-slate-400">
+                  {filteredExistingTokens.length} of {allExistingTokens.length} (A–Z)
+                </span>
+              </div>
+
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={customPickerSearch}
+                  onChange={(e) => setCustomPickerSearch(e.target.value)}
+                  placeholder="Search starter heroes & monster tokens..."
+                  className="w-full pl-8 pr-7 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 transition-colors"
+                />
+                {customPickerSearch && (
+                  <button
+                    type="button"
+                    onClick={() => setCustomPickerSearch('')}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-0.5"
+                    title="Clear search"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                )}
+              </div>
+
+              <div className="max-h-56 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950/60 p-2">
+                {filteredExistingTokens.length === 0 ? (
+                  <div className="text-center py-6 text-slate-500 text-[11px]">
+                    No existing tokens matched &ldquo;{customPickerSearch}&rdquo;.
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {filteredExistingTokens.map((item) => {
+                      const isSelected = pickedExistingKey === item.key;
+                      const vIdx =
+                        item.kind === 'monster' ? variantIndices[item.monster.name] || 0 : 0;
+                      const thumbUrl =
+                        item.kind === 'starter'
+                          ? item.avatarUrl
+                          : getMonsterTokenUrl(
+                              item.monster.variants[vIdx] || item.monster.variants[0]
+                            );
+
+                      return (
+                        <div
+                          key={item.key}
+                          onClick={() => handleSelectExistingInCustom(item)}
+                          role="button"
+                          tabIndex={0}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              handleSelectExistingInCustom(item);
+                            }
+                          }}
+                          className={`flex flex-col items-center p-1.5 rounded-lg border transition-all text-center cursor-pointer group ${
+                            isSelected
+                              ? 'bg-amber-500/15 border-amber-500 ring-1 ring-amber-500/40'
+                              : 'bg-slate-800/60 border-slate-700/60 hover:border-amber-500/60 hover:bg-slate-800'
+                          }`}
+                        >
+                          <div className="relative flex items-center justify-center mb-1">
+                            {item.kind === 'monster' && item.monster.variants.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={(e) => cycleMonsterVariant(item.monster, -1, e)}
+                                title="Previous variant"
+                                className="p-0.5 text-slate-400 hover:text-white rounded opacity-0 group-hover:opacity-100 transition-opacity"
+                              >
+                                <ChevronLeft className="w-3 h-3" />
+                              </button>
+                            )}
+                            <img
+                              src={thumbUrl}
+                              alt={item.name}
+                              loading="lazy"
+                              className="w-10 h-10 rounded-full border object-cover bg-slate-950"
+                              style={{ borderColor: item.color }}
+                            />
+                            {item.kind === 'monster' && item.monster.variants.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={(e) => cycleMonsterVariant(item.monster, 1, e)}
+                                title="Next variant"
+                                className="p-0.5 text-slate-400 hover:text-white rounded opacity-0 group-hover:opacity-100 transition-opacity"
+                              >
+                                <ChevronRight className="w-3 h-3" />
+                              </button>
+                            )}
+                          </div>
+                          <span className="text-[10px] font-semibold text-white truncate max-w-full leading-tight">
+                            {item.name}
+                          </span>
+                          <span className="text-[9px] text-slate-400 truncate max-w-full">
+                            {item.kind === 'monster' && item.monster.variants.length > 1
+                              ? `${vIdx + 1}/${item.monster.variants.length} · ${item.subtitle}`
+                              : item.subtitle}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             </div>
 
             <button

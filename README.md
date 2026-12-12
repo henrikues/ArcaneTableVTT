@@ -6,7 +6,7 @@ A serverless, real-time collaborative D&D Virtual Tabletop powered by **React**,
 
 - **Peer-to-Peer Sessions**: Dungeon Masters host encounters directly in the browser and share an invite link (`?room=...`) with players—no backend required.
 - **Interactive Battlemaps & Grids**: Built-in battlemaps, custom map uploads, configurable 5ft square grids, snap-to-grid movement, and distance ruler.
-- **Tactical Tokens & Bestiary**: 374 alphabetically sorted monsters with variant token artwork and D&D 5e stats, starter heroes, custom token uploads, HP/AC tracking, and player token assignment.
+- **Tactical Tokens & Bestiary**: 270 alphabetically sorted D&D 5e SRD (CC BY 4.0) monsters with variant token artwork and 5e stats, starter heroes, custom token uploads, HP/AC tracking, and player token assignment.
 - **Per-Player Fog of War**: Personalized player vision radiuses with individual fog of war, reveal/conceal brushes, and DM master view.
 - **Laser Pointer & Tactical Pings**: Real-time glowing laser trails and audio-visual map pings so players can coordinate with the DM.
 - **Save & Load Encounters**: Persist maps, tokens, and fog of war to browser `localStorage` or export/import `.json` encounter files.

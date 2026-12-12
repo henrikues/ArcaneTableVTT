@@ -8,15 +8,21 @@ import * as fabric from 'fabric';
 import {
   ActiveTool,
   ConnectedPeer,
+  CustomPropAsset,
+  FogMode,
   FogRevealShape,
   LaserData,
+  MapBuilderMode,
   MapPingData,
+  MapProp,
   MapSettings,
   SavedEncounter,
+  TerrainType,
   UserRole,
   VttToken,
 } from './types/vtt';
 import { DEFAULT_MAPS, STARTER_TOKENS } from './data/defaultAssets';
+import { BUILTIN_PROPS } from './data/mapBuilderAssets';
 import { PeerManager } from './services/peerManager';
 import { VttCanvas } from './components/VttCanvas';
 import { LaserOverlay } from './components/LaserOverlay';
@@ -27,6 +33,7 @@ import { TokenDrawer } from './components/TokenDrawer';
 import { MapConfigModal } from './components/MapConfigModal';
 import { SaveLoadModal } from './components/SaveLoadModal';
 import { DiceRoller } from './components/DiceRoller';
+import { MapBuilderPanel, SelectedPropSpec } from './components/MapBuilderPanel';
 import { Shield, Sparkles, User, Palette, RefreshCw, WifiOff, CheckCircle2, UserX } from 'lucide-react';
 import { playPingSound, playTokenPlaceSound } from './utils/audio';
 
@@ -61,7 +68,7 @@ export default function App() {
   const [tokens, setTokens] = useState<VttToken[]>([
     {
       id: 'token-1',
-      name: 'Sir Gareth',
+      name: 'Generic Paladin',
       avatarUrl: STARTER_TOKENS[6].avatarUrl,
       size: 1,
       rotation: 0,
@@ -77,7 +84,7 @@ export default function App() {
     },
     {
       id: 'token-2',
-      name: 'Eldrin',
+      name: 'Generic Wizard',
       avatarUrl: STARTER_TOKENS[7].avatarUrl,
       size: 1,
       rotation: 0,
@@ -93,13 +100,13 @@ export default function App() {
     },
     {
       id: 'token-3',
-      name: 'Goblin Scout',
+      name: 'Goblin',
       avatarUrl: STARTER_TOKENS[1].avatarUrl,
       size: 1,
       rotation: 0,
-      hpCurrent: 14,
-      hpMax: 14,
-      ac: 13,
+      hpCurrent: 7,
+      hpMax: 7,
+      ac: 15,
       isMonster: true,
       color: '#22C55E',
       visibleToPlayers: true,
@@ -108,8 +115,11 @@ export default function App() {
     },
   ]);
 
-  // Fog of War State
+  // Fog of War & DM Display Settings State
   const [fogEnabled, setFogEnabled] = useState<boolean>(true);
+  const [fogMode, setFogMode] = useState<FogMode>('individual');
+  const [displayNpcHealth, setDisplayNpcHealth] = useState<boolean>(true);
+  const [displayNpcName, setDisplayNpcName] = useState<boolean>(true);
   const [dmFogOpacity, setDmFogOpacity] = useState<number>(0.45);
   const [defaultVisionRadius, setDefaultVisionRadius] = useState<number>(60); // In feet
   const [brushRadius, setBrushRadius] = useState<number>(90);
@@ -133,6 +143,21 @@ export default function App() {
   const [isMapModalOpen, setIsMapModalOpen] = useState(false);
   const [isDiceRollerOpen, setIsDiceRollerOpen] = useState(false);
   const [isSaveLoadOpen, setIsSaveLoadOpen] = useState(false);
+
+  // Map Architect (DM Terrain & Prop Builder)
+  const [terrainTiles, setTerrainTiles] = useState<Record<string, TerrainType>>({});
+  const [mapProps, setMapProps] = useState<MapProp[]>([]);
+  const [customPropAssets, setCustomPropAssets] = useState<CustomPropAsset[]>([]);
+  const [builderMode, setBuilderMode] = useState<MapBuilderMode>('terrain');
+  const [selectedTerrain, setSelectedTerrain] = useState<TerrainType>('grass');
+  const [selectedPropSpec, setSelectedPropSpec] = useState<SelectedPropSpec>({
+    name: BUILTIN_PROPS[0].name,
+    propType: BUILTIN_PROPS[0].propType,
+    imageUrl: BUILTIN_PROPS[0].imageUrl,
+    widthSquares: BUILTIN_PROPS[0].defaultWidthSquares,
+    heightSquares: BUILTIN_PROPS[0].defaultHeightSquares,
+  });
+  const [propRotation, setPropRotation] = useState<number>(0);
 
   // PeerJS Connection State
   const [myPeerId, setMyPeerId] = useState<string>('');
@@ -183,6 +208,7 @@ export default function App() {
         setIsTokenDrawerOpen(false);
         setIsMapModalOpen(false);
         setIsSaveLoadOpen(false);
+        setActiveTool((prev) => (prev === 'map-builder' ? 'select' : prev));
         return;
       }
 
@@ -192,12 +218,16 @@ export default function App() {
       else if (key === 'p') setActiveTool('ping');
       else if (key === 'm') setActiveTool('measure');
       else if (key === 'f' && role === 'dm') setActiveTool('fog-reveal');
+      else if (key === 'b' && role === 'dm') setActiveTool((prev) => (prev === 'map-builder' ? 'select' : 'map-builder'));
+      else if (key === 'r' && role === 'dm' && activeTool === 'map-builder' && builderMode === 'prop') {
+        setPropRotation((prev) => (prev + 90) % 360);
+      }
       else if (key === 't' && role === 'dm') setIsTokenDrawerOpen((prev) => !prev);
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [role]);
+  }, [role, activeTool, builderMode]);
 
   // State refs to avoid stale closures in PeerJS callbacks
   const tokensRef = useRef(tokens);
@@ -208,10 +238,26 @@ export default function App() {
   mapSettingsRef.current = mapSettings;
   const fogEnabledRef = useRef(fogEnabled);
   fogEnabledRef.current = fogEnabled;
+  const fogModeRef = useRef(fogMode);
+  fogModeRef.current = fogMode;
+  const displayNpcHealthRef = useRef(displayNpcHealth);
+  displayNpcHealthRef.current = displayNpcHealth;
+  const displayNpcNameRef = useRef(displayNpcName);
+  displayNpcNameRef.current = displayNpcName;
   const fogTargetPlayerIdRef = useRef(fogTargetPlayerId);
   fogTargetPlayerIdRef.current = fogTargetPlayerId;
   const defaultVisionRadiusRef = useRef(defaultVisionRadius);
   defaultVisionRadiusRef.current = defaultVisionRadius;
+  const terrainTilesRef = useRef(terrainTiles);
+  terrainTilesRef.current = terrainTiles;
+  const mapPropsRef = useRef(mapProps);
+  mapPropsRef.current = mapProps;
+  const selectedTerrainRef = useRef(selectedTerrain);
+  selectedTerrainRef.current = selectedTerrain;
+  const selectedPropSpecRef = useRef(selectedPropSpec);
+  selectedPropSpecRef.current = selectedPropSpec;
+  const propRotationRef = useRef(propRotation);
+  propRotationRef.current = propRotation;
 
   // 1. Initialize PeerJS Connection Manager
   const startSession = useCallback(
@@ -294,10 +340,11 @@ export default function App() {
               setFogShapes(currentShapes);
             }
 
-            // Send player strictly their personal fog shapes and any global reveals
-            const playerFogShapes = currentShapes.filter(
-              (s) => s.targetPeerId === peer.peerId || s.targetPeerId === 'all'
-            );
+            // Send all fog shapes if Shared Fog is active, otherwise strictly personal + global reveals
+            const isSharedFog = fogEnabledRef.current && fogModeRef.current === 'shared';
+            const playerFogShapes = isSharedFog
+              ? currentShapes
+              : currentShapes.filter((s) => s.targetPeerId === peer.peerId || s.targetPeerId === 'all');
 
             pm.sendToPeer(peer.peerId, {
               type: 'INIT_STATE',
@@ -305,6 +352,11 @@ export default function App() {
               tokens: currentTokens,
               fogShapes: playerFogShapes,
               fogEnabled: fogEnabledRef.current,
+              fogMode: fogModeRef.current,
+              displayNpcHealth: displayNpcHealthRef.current,
+              displayNpcName: displayNpcNameRef.current,
+              terrainTiles: terrainTilesRef.current,
+              mapProps: mapPropsRef.current,
             });
           }
         },
@@ -332,9 +384,25 @@ export default function App() {
           setTokens(data.tokens);
           setFogShapes(data.fogShapes);
           setFogEnabled(data.fogEnabled);
+          setFogMode(data.fogMode || 'individual');
+          setDisplayNpcHealth(data.displayNpcHealth !== undefined ? data.displayNpcHealth : true);
+          setDisplayNpcName(data.displayNpcName !== undefined ? data.displayNpcName : true);
+          setTerrainTiles(data.terrainTiles || {});
+          setMapProps(data.mapProps || []);
+        },
+        onSettingsUpdate: (settings) => {
+          setFogMode(settings.fogMode);
+          setDisplayNpcHealth(settings.displayNpcHealth);
+          setDisplayNpcName(settings.displayNpcName);
         },
         onMapUpdate: (newMapSettings) => {
           setMapSettings(newMapSettings);
+        },
+        onTerrainUpdate: (newTerrainTiles) => {
+          setTerrainTiles(newTerrainTiles);
+        },
+        onPropsUpdate: (newMapProps) => {
+          setMapProps(newMapProps);
         },
         onTokensSync: (newTokens) => {
           setTokens(newTokens);
@@ -482,6 +550,28 @@ export default function App() {
     handleFogShapeAdd(visionShape);
   };
 
+  // Update a player's token vision radius from the Players tab and reveal immediately if assigned
+  const handleChangeTokenVision = (tokenId: string, visionRadius: number) => {
+    const tok = tokensRef.current.find((t) => t.id === tokenId);
+    if (!tok) return;
+    const updatedToken: VttToken = { ...tok, visionRadius };
+    handleTokenUpdate(updatedToken);
+
+    if (updatedToken.assignedPeerId) {
+      const radiusPx = (visionRadius / 5) * mapSettingsRef.current.gridSize;
+      const visionShape: FogRevealShape = {
+        id: `vision-${updatedToken.assignedPeerId}-${Date.now()}`,
+        type: 'circle',
+        x: updatedToken.x,
+        y: updatedToken.y,
+        radius: radiusPx,
+        mode: 'reveal',
+        targetPeerId: updatedToken.assignedPeerId,
+      };
+      handleFogShapeAdd(visionShape);
+    }
+  };
+
   const handleSpawnToken = (tokenData: Omit<VttToken, 'id'>) => {
     const newToken: VttToken = {
       ...tokenData,
@@ -537,6 +627,46 @@ export default function App() {
       type: 'FOG_UPDATE',
       fogShapes,
       fogEnabled: nextState,
+    });
+  };
+
+  const handleFogModeChange = (nextMode: FogMode) => {
+    setFogMode(nextMode);
+    fogModeRef.current = nextMode;
+    peerManagerRef.current?.broadcast({
+      type: 'SETTINGS_UPDATE',
+      fogMode: nextMode,
+      displayNpcHealth: displayNpcHealthRef.current,
+      displayNpcName: displayNpcNameRef.current,
+    });
+    if (nextMode === 'shared') {
+      peerManagerRef.current?.broadcast({
+        type: 'FOG_UPDATE',
+        fogShapes: fogShapesRef.current,
+        fogEnabled: fogEnabledRef.current,
+      });
+    }
+  };
+
+  const handleDisplayNpcHealthChange = (show: boolean) => {
+    setDisplayNpcHealth(show);
+    displayNpcHealthRef.current = show;
+    peerManagerRef.current?.broadcast({
+      type: 'SETTINGS_UPDATE',
+      fogMode: fogModeRef.current,
+      displayNpcHealth: show,
+      displayNpcName: displayNpcNameRef.current,
+    });
+  };
+
+  const handleDisplayNpcNameChange = (show: boolean) => {
+    setDisplayNpcName(show);
+    displayNpcNameRef.current = show;
+    peerManagerRef.current?.broadcast({
+      type: 'SETTINGS_UPDATE',
+      fogMode: fogModeRef.current,
+      displayNpcHealth: displayNpcHealthRef.current,
+      displayNpcName: show,
     });
   };
 
@@ -604,26 +734,186 @@ export default function App() {
     });
   };
 
+  // Map Architect Handlers (DM Terrain & Prop Building)
+  const handlePaintTerrainTile = useCallback((col: number, row: number) => {
+    const key = `${col},${row}`;
+    const terrain = selectedTerrainRef.current;
+    const prev = terrainTilesRef.current;
+    if (prev[key] === terrain) return;
+    const next = { ...prev, [key]: terrain };
+    terrainTilesRef.current = next;
+    setTerrainTiles(next);
+    peerManagerRef.current?.broadcast({
+      type: 'TERRAIN_UPDATE',
+      terrainTiles: next,
+    });
+  }, []);
+
+  const handleEraseTerrainTile = useCallback((col: number, row: number) => {
+    const key = `${col},${row}`;
+    const prev = terrainTilesRef.current;
+    if (!(key in prev)) return;
+    const next = { ...prev };
+    delete next[key];
+    terrainTilesRef.current = next;
+    setTerrainTiles(next);
+    peerManagerRef.current?.broadcast({
+      type: 'TERRAIN_UPDATE',
+      terrainTiles: next,
+    });
+  }, []);
+
+  const handlePlaceProp = useCallback((x: number, y: number) => {
+    const spec = selectedPropSpecRef.current;
+    const newProp: MapProp = {
+      id: `prop-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+      name: spec.name,
+      propType: spec.propType,
+      imageUrl: spec.imageUrl,
+      x,
+      y,
+      widthSquares: spec.widthSquares,
+      heightSquares: spec.heightSquares,
+      rotation: propRotationRef.current,
+    };
+    playTokenPlaceSound();
+    const next = [...mapPropsRef.current, newProp];
+    mapPropsRef.current = next;
+    setMapProps(next);
+    peerManagerRef.current?.broadcast({
+      type: 'PROPS_UPDATE',
+      mapProps: next,
+    });
+  }, []);
+
+  const handlePropUpdate = useCallback((updatedProp: MapProp) => {
+    const next = mapPropsRef.current.map((p) => (p.id === updatedProp.id ? updatedProp : p));
+    mapPropsRef.current = next;
+    setMapProps(next);
+    peerManagerRef.current?.broadcast({
+      type: 'PROPS_UPDATE',
+      mapProps: next,
+    });
+  }, []);
+
+  const handlePropDelete = useCallback((propId: string) => {
+    const next = mapPropsRef.current.filter((p) => p.id !== propId);
+    mapPropsRef.current = next;
+    setMapProps(next);
+    peerManagerRef.current?.broadcast({
+      type: 'PROPS_UPDATE',
+      mapProps: next,
+    });
+  }, []);
+
+  const handleAddCustomPropAsset = useCallback((asset: CustomPropAsset) => {
+    setCustomPropAssets((prev) => [asset, ...prev]);
+  }, []);
+
+  const handleRemoveCustomPropAsset = useCallback((assetId: string) => {
+    setCustomPropAssets((prev) => prev.filter((a) => a.id !== assetId));
+  }, []);
+
+  const handleSwitchToBlankCanvas = () => {
+    const blankMap = DEFAULT_MAPS.find((m) => m.name === 'Blank Canvas');
+    if (blankMap) {
+      handleSaveMapSettings(blankMap);
+      addToast('Switched map to Blank Canvas', 'info');
+    }
+  };
+
+  const handleClearAllBuilderObjects = () => {
+    terrainTilesRef.current = {};
+    mapPropsRef.current = [];
+    setTerrainTiles({});
+    setMapProps([]);
+    peerManagerRef.current?.broadcast({
+      type: 'TERRAIN_UPDATE',
+      terrainTiles: {},
+    });
+    peerManagerRef.current?.broadcast({
+      type: 'PROPS_UPDATE',
+      mapProps: [],
+    });
+    addToast('Cleared all built terrain & props', 'info');
+  };
+
   // Save / Load Encounters
   const handleLoadEncounter = (saved: SavedEncounter) => {
+    const loadedTerrain = saved.terrainTiles || {};
+    const loadedProps = saved.mapProps || [];
+    const loadedFogMode: FogMode = saved.fogMode || 'individual';
+    const loadedNpcHealth = saved.displayNpcHealth !== undefined ? saved.displayNpcHealth : true;
+    const loadedNpcName = saved.displayNpcName !== undefined ? saved.displayNpcName : true;
+    const loadedVisionRadius = saved.defaultVisionRadius || 60;
+
+    // Re-match saved player token assignments & personal fog shapes to currently connected peers
+    const peerIdRemap = new Map<string, string>();
+    const activePlayers = connectedPeers.filter((p) => !p.isHost);
+    const loadedTokens = saved.tokens.map((tok) => {
+      if (!tok.assignedPlayerName) return tok;
+      const matchedPeer = activePlayers.find(
+        (p) => p.peerId === tok.assignedPeerId || p.playerName === tok.assignedPlayerName
+      );
+      if (matchedPeer) {
+        if (tok.assignedPeerId && tok.assignedPeerId !== matchedPeer.peerId) {
+          peerIdRemap.set(tok.assignedPeerId, matchedPeer.peerId);
+        }
+        return {
+          ...tok,
+          assignedPeerId: matchedPeer.peerId,
+          color: matchedPeer.color || tok.color,
+        };
+      }
+      return { ...tok, assignedPeerId: undefined };
+    });
+
+    const loadedFogShapes = (saved.fogShapes || []).map((shape) => {
+      if (shape.targetPeerId && peerIdRemap.has(shape.targetPeerId)) {
+        return { ...shape, targetPeerId: peerIdRemap.get(shape.targetPeerId) };
+      }
+      return shape;
+    });
+
+    mapSettingsRef.current = saved.mapSettings;
+    tokensRef.current = loadedTokens;
+    fogShapesRef.current = loadedFogShapes;
+    fogEnabledRef.current = saved.fogEnabled;
+    defaultVisionRadiusRef.current = loadedVisionRadius;
+    terrainTilesRef.current = loadedTerrain;
+    mapPropsRef.current = loadedProps;
+    fogModeRef.current = loadedFogMode;
+    displayNpcHealthRef.current = loadedNpcHealth;
+    displayNpcNameRef.current = loadedNpcName;
+
     setMapSettings(saved.mapSettings);
-    setTokens(saved.tokens);
-    setFogShapes(saved.fogShapes);
+    setTokens(loadedTokens);
+    setFogShapes(loadedFogShapes);
     setFogEnabled(saved.fogEnabled);
-    if (saved.defaultVisionRadius) {
-      setDefaultVisionRadius(saved.defaultVisionRadius);
-    }
+    setFogMode(loadedFogMode);
+    setDisplayNpcHealth(loadedNpcHealth);
+    setDisplayNpcName(loadedNpcName);
+    setTerrainTiles(loadedTerrain);
+    setMapProps(loadedProps);
+    setCustomPropAssets(saved.customPropAssets || []);
+    setDefaultVisionRadius(loadedVisionRadius);
 
     // Broadcast full reload to all connected players
     peerManagerRef.current?.broadcast({
       type: 'INIT_STATE',
       mapSettings: saved.mapSettings,
-      tokens: saved.tokens,
-      fogShapes: saved.fogShapes,
+      tokens: loadedTokens,
+      fogShapes: loadedFogShapes,
       fogEnabled: saved.fogEnabled,
+      fogMode: loadedFogMode,
+      displayNpcHealth: loadedNpcHealth,
+      displayNpcName: loadedNpcName,
+      terrainTiles: loadedTerrain,
+      mapProps: loadedProps,
     });
 
     playTokenPlaceSound();
+    addToast(`Loaded encounter "${saved.name}"`, 'info');
   };
 
   // Zoom Helpers
@@ -743,6 +1033,12 @@ export default function App() {
         connectedPeers={connectedPeers}
         fogEnabled={fogEnabled}
         onToggleFog={handleToggleFog}
+        fogMode={fogMode}
+        onFogModeChange={handleFogModeChange}
+        displayNpcHealth={displayNpcHealth}
+        onDisplayNpcHealthChange={handleDisplayNpcHealthChange}
+        displayNpcName={displayNpcName}
+        onDisplayNpcNameChange={handleDisplayNpcNameChange}
         onRevealAllFog={handleRevealAllFog}
         onResetAllFog={handleResetAllFog}
         dmFogOpacity={dmFogOpacity}
@@ -753,8 +1049,6 @@ export default function App() {
         onDmViewModeChange={setDmViewMode}
         viewingPlayerId={viewingPlayerId}
         onViewingPlayerIdChange={setViewingPlayerId}
-        onOpenSaveLoad={() => setIsSaveLoadOpen((prev) => !prev)}
-        onKickPeer={handleKickPeer}
       />
 
       {/* Player Reconnection Banner */}
@@ -812,13 +1106,26 @@ export default function App() {
         brushRadius={brushRadius}
         myPlayerName={playerName}
         myPlayerColor={playerColor}
-        connectedPeers={connectedPeers}
+        terrainTiles={terrainTiles}
+        mapProps={mapProps}
+        builderMode={builderMode}
+        selectedTerrain={selectedTerrain}
+        selectedPropSpec={selectedPropSpec}
+        propRotation={propRotation}
+        dmViewMode={dmViewMode}
+        displayNpcHealth={displayNpcHealth}
+        displayNpcName={displayNpcName}
         onTokenUpdate={handleTokenUpdate}
         onTokenDelete={handleTokenDelete}
         onFogShapeAdd={handleFogShapeAdd}
         onLaserMove={handleLaserMove}
         onMapPing={handleMapPing}
         onTokenMoveWithVision={handleTokenMoveWithVision}
+        onPaintTerrainTile={handlePaintTerrainTile}
+        onEraseTerrainTile={handleEraseTerrainTile}
+        onPlaceProp={handlePlaceProp}
+        onPropUpdate={handlePropUpdate}
+        onPropDelete={handlePropDelete}
         onCanvasReady={(c) => {
           fabricCanvasRef.current = c;
           setFabricCanvas(c);
@@ -826,11 +1133,35 @@ export default function App() {
         onPreviewPointChange={setPreviewPoint}
       />
 
+      {/* DM Map Architect Floating Palette */}
+      {role === 'dm' && (
+        <MapBuilderPanel
+          isOpen={activeTool === 'map-builder'}
+          onClose={() => setActiveTool('select')}
+          builderMode={builderMode}
+          onBuilderModeChange={setBuilderMode}
+          selectedTerrain={selectedTerrain}
+          onSelectTerrain={setSelectedTerrain}
+          selectedProp={selectedPropSpec}
+          onSelectProp={setSelectedPropSpec}
+          propRotation={propRotation}
+          onPropRotationChange={setPropRotation}
+          customPropAssets={customPropAssets}
+          onAddCustomPropAsset={handleAddCustomPropAsset}
+          onRemoveCustomPropAsset={handleRemoveCustomPropAsset}
+          terrainCount={Object.keys(terrainTiles).length}
+          propCount={mapProps.length}
+          onSwitchToBlankCanvas={handleSwitchToBlankCanvas}
+          onClearAllBuilderObjects={handleClearAllBuilderObjects}
+        />
+      )}
+
       {/* 4. Fog of War Shroud Layer (Per-player filtering, DM see-all translucent overlay) */}
       <FogOfWarLayer
         canvas={fabricCanvas}
         fogShapes={fogShapes}
         enabled={fogEnabled}
+        fogMode={fogMode}
         role={role}
         myPeerId={myPeerId}
         dmFogOpacity={dmFogOpacity}
@@ -872,6 +1203,13 @@ export default function App() {
           }
         }}
         onAssignToken={handleAssignToken}
+        onChangeTokenVision={handleChangeTokenVision}
+        onRenameToken={(tokenId, newName) => {
+          const tok = tokens.find((t) => t.id === tokenId);
+          if (tok) {
+            handleTokenUpdate({ ...tok, name: newName });
+          }
+        }}
         onKickPeer={handleKickPeer}
       />
 
@@ -894,6 +1232,12 @@ export default function App() {
         currentFogShapes={fogShapes}
         currentFogEnabled={fogEnabled}
         defaultVisionRadius={defaultVisionRadius}
+        fogMode={fogMode}
+        displayNpcHealth={displayNpcHealth}
+        displayNpcName={displayNpcName}
+        currentTerrainTiles={terrainTiles}
+        currentMapProps={mapProps}
+        currentCustomPropAssets={customPropAssets}
         onLoadEncounter={handleLoadEncounter}
       />
 

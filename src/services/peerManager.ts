@@ -6,11 +6,14 @@
 import { Peer, DataConnection } from 'peerjs';
 import {
   ConnectedPeer,
+  FogMode,
   FogRevealShape,
   LaserData,
   MapPingData,
+  MapProp,
   MapSettings,
   PeerMessage,
+  TerrainType,
   UserRole,
   VttToken,
 } from '../types/vtt';
@@ -29,8 +32,20 @@ export interface PeerManagerEvents {
     tokens: VttToken[];
     fogShapes: FogRevealShape[];
     fogEnabled: boolean;
+    fogMode?: FogMode;
+    displayNpcHealth?: boolean;
+    displayNpcName?: boolean;
+    terrainTiles?: Record<string, TerrainType>;
+    mapProps?: MapProp[];
+  }) => void;
+  onSettingsUpdate: (settings: {
+    fogMode: FogMode;
+    displayNpcHealth: boolean;
+    displayNpcName: boolean;
   }) => void;
   onMapUpdate: (mapSettings: MapSettings) => void;
+  onTerrainUpdate: (terrainTiles: Record<string, TerrainType>) => void;
+  onPropsUpdate: (mapProps: MapProp[]) => void;
   onTokensSync: (tokens: VttToken[]) => void;
   onTokenUpsert: (token: VttToken) => void;
   onTokenDelete: (tokenId: string) => void;
@@ -396,12 +411,36 @@ export class PeerManager {
           tokens: msg.tokens,
           fogShapes: msg.fogShapes,
           fogEnabled: msg.fogEnabled,
+          fogMode: msg.fogMode,
+          displayNpcHealth: msg.displayNpcHealth,
+          displayNpcName: msg.displayNpcName,
+          terrainTiles: msg.terrainTiles,
+          mapProps: msg.mapProps,
+        });
+        break;
+      }
+
+      case 'SETTINGS_UPDATE': {
+        this.events.onSettingsUpdate?.({
+          fogMode: msg.fogMode,
+          displayNpcHealth: msg.displayNpcHealth,
+          displayNpcName: msg.displayNpcName,
         });
         break;
       }
 
       case 'MAP_UPDATE': {
         this.events.onMapUpdate?.(msg.mapSettings);
+        break;
+      }
+
+      case 'TERRAIN_UPDATE': {
+        this.events.onTerrainUpdate?.(msg.terrainTiles);
+        break;
+      }
+
+      case 'PROPS_UPDATE': {
+        this.events.onPropsUpdate?.(msg.mapProps);
         break;
       }
 

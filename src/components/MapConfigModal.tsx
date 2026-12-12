@@ -128,7 +128,7 @@ export const MapConfigModal: React.FC<MapConfigModalProps> = ({
             <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
               Preset Fantasy Battlemaps
             </label>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {DEFAULT_MAPS.map((mapPreset, idx) => (
                 <button
                   type="button"
